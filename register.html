@@ -195,17 +195,17 @@ function submitLogin(e){
       const rec = window.PRN_DIRECTORY[prn];
       if(rec && prn !== lastMatched){
         lastMatched = prn;
-        if(nameInp) nameInp.value = rec.n;
-        if(clsSel) clsSel.value = rec.c;
-        if(brSel) brSel.value = rec.b;
-        if(yrSel) yrSel.value = 'First Year';
+        if(nameInp){ nameInp.value = rec.n; nameInp.readOnly = true; }
+        if(clsSel){ clsSel.value = rec.c; clsSel.disabled = true; }
+        if(brSel){ brSel.value = rec.b; brSel.disabled = true; }
+        if(yrSel){ yrSel.value = 'First Year'; yrSel.disabled = true; }
         if(typeof toast === 'function') toast('Auto-filled details for ' + rec.n + ' (' + rec.c + ')');
       } else if(!rec && lastMatched){
         lastMatched = '';
-        if(nameInp) nameInp.value = '';
-        if(clsSel) clsSel.value = '';
-        if(brSel) brSel.selectedIndex = 0;
-        if(yrSel) yrSel.value = '';
+        if(nameInp){ nameInp.value = ''; nameInp.readOnly = false; }
+        if(clsSel){ clsSel.value = ''; clsSel.disabled = false; }
+        if(brSel){ brSel.selectedIndex = 0; brSel.disabled = false; }
+        if(yrSel){ yrSel.value = ''; yrSel.disabled = false; }
       }
     };
     rollInp.addEventListener('input', tryFillPRN);
