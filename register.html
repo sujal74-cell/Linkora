@@ -174,10 +174,10 @@ function submitRegister(e){
   document.getElementById('otp-email-label').textContent = window._pendingReg.email;
   sendOtpCode();
 }
-const _sbClient = window.supabase.createClient(
+const _sbClient = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(
   "https://kvvejemdawsehgydyzkt.supabase.co",
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8"
-);
+) : null;
 let _resendTimer = null;
 function startResendCooldown(){
   const btn = document.getElementById('resend-otp-btn');
