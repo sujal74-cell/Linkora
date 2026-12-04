@@ -342,7 +342,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
   }
   document.querySelectorAll("[data-user-name]").forEach(e=>{ if(u) e.textContent = u.name; });
   document.querySelectorAll("[data-user-initials]").forEach(e=>{
-    if(!u) return;
+    if(!u){ if(e.tagName === "A") e.href = "login.html"; return; }
     if(e.tagName === "A"){
       e.innerHTML = `<img class="avatar" src="${avatarOf(u)}" alt="${u.name}" onerror="this.remove();this.parentElement.textContent='${initials(u.name)}'">`;
     } else e.textContent = initials(u.name);
