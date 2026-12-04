@@ -170,7 +170,14 @@ function loadDB(){
   try{ localStorage.setItem(DB_KEY, JSON.stringify(copy)); }catch(e){}
   return copy;
 }
-function saveDB(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(e){} }
+function saveDB(skipCloud){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(e){} if(!skipCloud && window.LinkoraDB) window.LinkoraDB.pushToCloud(); }
+(function(){
+  if(typeof document !== "undefined" && !document.querySelector('script[src*="supabase-client.js"]')){
+    var s = document.createElement("script");
+    s.src = "assets/js/supabase-client.js";
+    document.head.appendChild(s);
+  }
+})();
 function resetDB(){ try{ localStorage.removeItem(DB_KEY); }catch(e){} location.reload(); }
 
 let db = loadDB();
