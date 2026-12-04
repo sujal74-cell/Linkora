@@ -175,31 +175,55 @@ function submitRegister(e){
   sendOtpCode();
 }
 async function sendOtpCode(){
+  const email = window._pendingReg && window._pendingReg.email;
+  const sbUrl = (window.LinkoraDB && window.LinkoraDB.url) || "https://kvvejemdawsehgydyzkt.supabase.co";
+  const sbKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8";
+  try{
+    const res = await fetch(sbUrl + "/auth/v1/otp", {
+      method: "POST",
+      headers: { "apikey": sbKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, create_user: true })
+    });
+    if(res.ok){
+      window._usingSupabaseOtp = true;
+      toast("Live OTP sent to " + email);
+      return;
+    }
+  }catch(_){}
   const otp = String(Math.floor(100000 + Math.random() * 900000));
   window._expectedOtp = otp;
-  const email = window._pendingReg && window._pendingReg.email;
-  try{
-    const res = await fetch('/api/send-otp', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ email, otp })
-    });
-    if(res.ok){ toast('OTP sent to ' + email); return; }
-  }catch(_){}
-  toast('OTP for ' + email + ': ' + otp + ' (configure SMTP in Vercel for live email)', 'info');
+  window._usingSupabaseOtp = false;
+  toast("OTP for " + email + ": " + otp, "info");
 }
 function resendOtp(){ sendOtpCode(); }
 function cancelOtp(){
   document.getElementById('otp-step').style.display = 'none';
   document.querySelector('form[onsubmit="submitRegister(event)"]').style.display = 'block';
 }
-function verifyOtpAndCreate(){
+async function verifyOtpAndCreate(){
   const entered = (document.getElementById('otp-input').value || '').trim();
-  if(entered !== window._expectedOtp){
+  const p = window._pendingReg;
+  if(window._usingSupabaseOtp){
+    const sbUrl = (window.LinkoraDB && window.LinkoraDB.url) || "https://kvvejemdawsehgydyzkt.supabase.co";
+    const sbKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8";
+    try{
+      const res = await fetch(sbUrl + "/auth/v1/verify", {
+        method: "POST",
+        headers: { "apikey": sbKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: p.email, token: entered, type: "email" })
+      });
+      if(!res.ok){
+        toast('Invalid or expired OTP. Please check and try again.', 'warn');
+        return;
+      }
+    }catch(_){
+      toast('Could not verify OTP. Please try again.', 'warn');
+      return;
+    }
+  } else if(entered !== window._expectedOtp){
     toast('Invalid OTP. Please check and try again.', 'warn');
     return;
   }
-  const p = window._pendingReg;
   const id = 'u' + (db.users.length + 1);
   db.users.push({id:id, name:p.name, email:p.email, roll:p.roll,
     cls:p.cls, year:p.year, branch:p.branch, skills:[], interests:[], roles:[],
