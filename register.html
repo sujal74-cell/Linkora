@@ -208,7 +208,7 @@ async function sendOtpCode(){
     return;
   }
   startResendCooldown();
-  toast('Verification code sent to ' + email);
+  toast('A verification code has been sent to your email address.');
 }
 function resendOtp(){ sendOtpCode(); }
 function cancelOtp(){
