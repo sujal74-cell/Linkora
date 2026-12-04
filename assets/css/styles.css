@@ -2253,6 +2253,10 @@ body:has(#splash) .orb{animation-play-state:paused}
 :root{--sb-w:256px}
 body.has-sidebar{padding-left:var(--sb-w);transition:padding-left .32s cubic-bezier(.22,1,.36,1)}
 body.has-sidebar.sb-collapsed{--sb-w:78px}
+/* v25 overrides the legacy v5 app-shell padding (html.app-page body{padding-left:264px},
+   specificity 0-1-2) so the content reflows into the space freed by a collapsed rail */
+html.app-page body.has-sidebar{padding-left:var(--sb-w)}
+html.app-page body.has-sidebar.sb-collapsed{--sb-w:78px}
 body.has-sidebar header.nav{display:none}
 
 .lk-sidebar{
@@ -2345,7 +2349,7 @@ body.theme-light{background:#f1f5f9;color:#0f172a}
 body.theme-light .card{background:#ffffff;color:#0f172a;border-color:#e2e8f0}
 
 @media (max-width:960px){
-  body.has-sidebar{padding-left:0}
+  html.app-page body.has-sidebar{padding-left:0}
   .sb-mob-btn{display:grid}
   .lk-sidebar{transform:translateX(-105%);width:256px}
   body.sb-open .lk-sidebar{transform:translateX(0)}
