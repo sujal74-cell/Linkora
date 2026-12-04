@@ -86,7 +86,7 @@
         </div>
         <button type="button" class="btn btn-primary btn-block" onclick="verifyOtpAndCreate()">Verify &amp; Create account</button>
         <div class="row-b mt-1">
-          <button type="button" class="btn btn-sm" onclick="resendOtp()">Resend OTP</button>
+          <button type="button" class="btn btn-sm" id="resend-otp-btn" onclick="resendOtp()">Resend OTP</button>
           <button type="button" class="btn btn-sm" onclick="cancelOtp()">← Edit details</button>
         </div>
       </div>
@@ -174,54 +174,62 @@ function submitRegister(e){
   document.getElementById('otp-email-label').textContent = window._pendingReg.email;
   sendOtpCode();
 }
+const _sbClient = window.supabase.createClient(
+  "https://kvvejemdawsehgydyzkt.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8"
+);
+let _resendTimer = null;
+function startResendCooldown(){
+  const btn = document.getElementById('resend-otp-btn');
+  if(!btn) return;
+  clearInterval(_resendTimer);
+  let sec = 60;
+  btn.disabled = true;
+  btn.textContent = `Resend OTP (${sec}s)`;
+  _resendTimer = setInterval(()=>{
+    sec--;
+    if(sec <= 0){
+      clearInterval(_resendTimer);
+      btn.disabled = false;
+      btn.textContent = 'Resend OTP';
+    } else {
+      btn.textContent = `Resend OTP (${sec}s)`;
+    }
+  }, 1000);
+}
 async function sendOtpCode(){
   const email = window._pendingReg && window._pendingReg.email;
-  const sbUrl = (window.LinkoraDB && window.LinkoraDB.url) || "https://kvvejemdawsehgydyzkt.supabase.co";
-  const sbKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8";
-  try{
-    const res = await fetch(sbUrl + "/auth/v1/otp", {
-      method: "POST",
-      headers: { "apikey": sbKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, create_user: true })
-    });
-    if(res.ok){
-      window._usingSupabaseOtp = true;
-      toast("Live OTP sent to " + email);
-      return;
-    }
-  }catch(_){}
-  const otp = String(Math.floor(100000 + Math.random() * 900000));
-  window._expectedOtp = otp;
-  window._usingSupabaseOtp = false;
-  toast("OTP for " + email + ": " + otp, "info");
+  const { error } = await _sbClient.auth.signInWithOtp({
+    email: email,
+    options: { shouldCreateUser: true }
+  });
+  if(error){
+    toast(error.message || 'Failed to send OTP. Please try again.', 'warn');
+    return;
+  }
+  startResendCooldown();
+  toast('Verification code sent to ' + email);
 }
 function resendOtp(){ sendOtpCode(); }
 function cancelOtp(){
+  clearInterval(_resendTimer);
   document.getElementById('otp-step').style.display = 'none';
   document.querySelector('form[onsubmit="submitRegister(event)"]').style.display = 'block';
 }
 async function verifyOtpAndCreate(){
   const entered = (document.getElementById('otp-input').value || '').trim();
+  if(!entered){
+    toast('Please enter the verification code.', 'warn');
+    return;
+  }
   const p = window._pendingReg;
-  if(window._usingSupabaseOtp){
-    const sbUrl = (window.LinkoraDB && window.LinkoraDB.url) || "https://kvvejemdawsehgydyzkt.supabase.co";
-    const sbKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8";
-    try{
-      const res = await fetch(sbUrl + "/auth/v1/verify", {
-        method: "POST",
-        headers: { "apikey": sbKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ email: p.email, token: entered, type: "email" })
-      });
-      if(!res.ok){
-        toast('Invalid or expired OTP. Please check and try again.', 'warn');
-        return;
-      }
-    }catch(_){
-      toast('Could not verify OTP. Please try again.', 'warn');
-      return;
-    }
-  } else if(entered !== window._expectedOtp){
-    toast('Invalid OTP. Please check and try again.', 'warn');
+  const { data, error } = await _sbClient.auth.verifyOtp({
+    email: p.email,
+    token: entered,
+    type: 'email'
+  });
+  if(error || !data || !data.user){
+    toast((error && error.message) || 'Invalid or expired OTP. Please check and try again.', 'warn');
     return;
   }
   const id = 'u' + (db.users.length + 1);
