@@ -60,6 +60,8 @@ The motion-lab scroll effect also lives on the landing page (`#orbit`, directly 
 - Rotation is driven by native scroll, measured from the section's own top. The stage is sticky, so the ring turns while the section passes.
 - three.js, the MSDF utility and the font atlas load only when the section is within about one screen. Rendering runs only while the ring is visible and moving, and stops when settled, off-screen or the tab is hidden.
 - The ring follows the theme automatically (black on light, white on dark) and stays static under reduced motion. Without WebGL or JavaScript, a static SVG text circle is shown instead.
+- The type is sized to the stage instead of using a fixed scale. `glyphScaleFor()` solves for the largest glyph scale whose ring still fits the room left around the centre, so no word is clipped by the nav or the screen edge at any width. Narrow stages also swap to `RING_WORDS_COMPACT`: the full phrases there would force the type down until it was unreadable.
+- The MSDF atlas is `assets/fonts/msdf/Neuton-Regular.png`, read from the `.json` metrics next to it — both files must ship together, or the ring silently falls back to the static SVG.
 - The WebGL hero spotlight is a dark-theme effect: on the light default it is not started at all.
 
 ## Interface polish

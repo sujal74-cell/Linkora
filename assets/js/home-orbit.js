@@ -3,7 +3,7 @@
  * the landing page. Shares ./text-ring.js (Codrops 3D Text Circle, MIT).
  * three.js and the font atlas are only fetched once the section is close.
  */
-import { mountTextRing } from './text-ring.js';
+import { mountTextRing, RING_WORDS, RING_WORDS_COMPACT } from './text-ring.js';
 
 const section = document.querySelector('[data-text-ring]');
 
@@ -21,14 +21,23 @@ if (section) {
       getScroll: () => -section.getBoundingClientRect().top,
       entrance: 'visible',
       gateOnVisibility: true,
+      // Phones and portrait tablets get the short word set so the type stays
+      // readable instead of shrinking to fit the long phrases.
+      pickWords: ({ width }) => (width < 900 ? RING_WORDS_COMPACT : RING_WORDS),
       maxPixelRatio: 1.6,
-      layout: ({ width, sizes }) => {
+      layout: ({ width, sizes, fit }) => {
+        // Wide stages put the ring beside the copy; narrow ones stack it under
+        // the copy. Either way the fitter sizes the type to the room that is
+        // left, so no word runs off the side or under the floating nav.
         const wide = width >= 900;
+        const x = wide ? sizes.width * 0.24 : 0;
+        const y = wide ? 0 : -sizes.height * 0.16;
+        const compact = width < 700;
         return {
-          x: wide ? sizes.width * 0.32 : 0,
-          y: wide ? 0 : -sizes.height * 0.22,
-          scale: wide ? 1 : 0.76,
-          glyph: width < 700 ? 0.0054 : (wide ? 0.008 : 0.0072),
+          x,
+          y,
+          scale: 1,
+          glyph: fit({ x, y, compact }),
           compact: !wide
         };
       },

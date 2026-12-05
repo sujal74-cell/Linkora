@@ -18,8 +18,57 @@ export const RING_WORDS = [
   'LINKORA', 'SHARED SKILLS', 'ONE LINK AWAY', 'FORM A TEAM', 'SUBMIT'
 ];
 
+/* Narrow stages cannot afford the long phrases above: the width forces the
+   type down until it is barely readable. Short equivalents keep the same
+   message and the same ring, at a legible size. */
+export const RING_WORDS_COMPACT = [
+  'LINKORA', 'TEAMS', 'CONNECT', 'DISCOVER', 'BUILD',
+  'LINKORA', 'MATCH', 'SHIP', 'CREATE', 'SHARE',
+  'LINKORA', 'SKILLS', 'IDEAS', 'PAIR', 'DESIGN',
+  'LINKORA', 'FORM', 'SUBMIT', 'BUILD', 'LAUNCH'
+];
+
 const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const lerp = (start, end, amount) => (1 - amount) * start + amount * end;
+
+/**
+ * Longest word in the ring, measured in font units with the ring radius as
+ * 1. Each word starts at its ring position, so the far end of the longest
+ * word decides how far the composition reaches beyond the centre.
+ */
+export function ringGlyphReach(words, font) {
+  const glyphs = new Map((font.chars || []).map(glyph => [glyph.id, glyph]));
+  let reach = 0;
+  words.forEach(word => {
+    let advance = 0;
+    for (const character of word) {
+      const glyph = glyphs.get(character.codePointAt(0));
+      if (!glyph) continue;
+      reach = Math.max(reach, advance + glyph.xoffset + glyph.width);
+      advance += glyph.xadvance;
+    }
+  });
+  return reach || 300;
+}
+
+/* Codrops uses 0.008; a wide, short stage can afford a little more. */
+const MAX_GLYPH = 0.012;
+
+/**
+ * Largest glyph scale whose ring still fits within `target` world units of the
+ * stage centre. A point at font distance (x, line) from its ring position sits
+ * at most `hypot(1 + x * glyph, line * glyph)` from the centre over a full
+ * turn; solving that against `target` keeps every word inside the stage.
+ */
+export function glyphScaleFor(target, reach, lineHeight) {
+  if (!(target > 1)) return 0; // no room beyond the unit-radius ring itself
+  const a = reach * reach + lineHeight * lineHeight;
+  const b = 2 * reach;
+  const c = 1 - target * target;
+  const discriminant = b * b - 4 * a * c;
+  if (discriminant < 0) return 0;
+  return Math.min((-b + Math.sqrt(discriminant)) / (2 * a), MAX_GLYPH);
+}
 
 /* Probe with a throwaway context and release it at once: browsers cap live
    contexts per page, and three.js logs noisy errors when creation fails. */
@@ -72,15 +121,19 @@ async function loadAssets() {
 
 /* Codrops offsets the group (x = -sizes.width / 2) so the ring reads as a
    partial circle beside content. This default mirrors it to the right of the
-   copy on wide screens and centres it on phones. */
-function defaultLayout({ width, sizes }) {
-  const compact = width < 700;
+   copy on wide screens and centres it on phones. `sizes` are world units and
+   `fit` picks a glyph scale the whole ring fits, so the type never runs past
+   the stage and gets cut off by the nav or the screen edge. */
+function defaultLayout({ sizes, fit }) {
+  const wide = window.innerWidth >= 900;
+  const x = wide ? sizes.width * 0.24 : 0;
+  const y = wide ? 0 : -sizes.height * 0.22;
   return {
-    x: sizes.width * (window.innerWidth < 900 ? 0 : 0.42),
-    y: compact ? -0.35 : 0,
-    scale: compact ? 0.72 : 1,
-    glyph: compact ? 0.0054 : 0.008,
-    compact
+    x,
+    y,
+    scale: 1,
+    glyph: fit({ x, y, compact: window.innerWidth < 700 }),
+    compact: window.innerWidth < 700
   };
 }
 
@@ -89,6 +142,8 @@ function defaultLayout({ width, sizes }) {
  * @param {HTMLElement} stage    element whose box sizes the canvas
  * @param {object} options
  *   canvas            HTMLCanvasElement (default: first canvas in stage)
+ *   words             word list for the ring (default: RING_WORDS)
+ *   pickWords(ctx)    may return a different word list for the current stage size
  *   getScroll()       scroll value that drives rotation (default: window.scrollY)
  *   entrance          'immediate' | 'visible' — when the sweep-in plays
  *   gateOnVisibility  render only while the stage intersects the viewport
@@ -98,15 +153,22 @@ function defaultLayout({ width, sizes }) {
  */
 export function mountTextRing(stage, options = {}) {
   const canvas = options.canvas || stage.querySelector('canvas');
-  const words = options.words || RING_WORDS;
+  // A compact word set can be supplied for stages too narrow for the full phrases.
+  let words = options.words || RING_WORDS;
+  const pickWords = options.pickWords || null;
   const getScroll = options.getScroll || (() => window.scrollY);
   const layout = options.layout || defaultLayout;
   const opacityFor = options.opacity || (() => 0.92);
   const entranceMode = options.entrance || 'immediate';
   const gate = options.gateOnVisibility === true;
   const maxRatio = options.maxPixelRatio || 1.8;
-  const count = words.length;
-  const angleStep = ((count / 10) * Math.PI) / count; // original Codrops spacing
+  let count = words.length;
+  let angleStep = ((count / 10) * Math.PI) / count; // original Codrops spacing
+  const reshuffle = next => {
+    words = next;
+    count = words.length;
+    angleStep = ((count / 10) * Math.PI) / count;
+  };
 
   const abort = new AbortController();
   const listen = (target, type, handler, extra) =>
@@ -122,6 +184,9 @@ export function mountTextRing(stage, options = {}) {
   let amplitude = options.amplitude ?? 0.004;
   let sizes = { width: 1, height: 1 };
   let place = { x: 0, y: 0, scale: 1, glyph: 0.008, compact: false };
+  let fontData = null, vertexShader = '', fragmentShader = '';
+  let glyphReach = 300;
+  let glyphLine = 53;
   const motion = { target: 0, current: 0, speed: 0 };
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
@@ -191,7 +256,27 @@ export function mountTextRing(stage, options = {}) {
     const fov = camera.fov * Math.PI / 180;
     const viewHeight = 2 * Math.tan(fov / 2) * camera.position.z;
     sizes = { width: viewHeight * camera.aspect, height: viewHeight };
-    place = Object.assign({ x: 0, y: 0, scale: 1, glyph: 0.008, compact: false }, layout({ width, height, sizes }));
+    if (loaded && pickWords) {
+      const next = pickWords({ width, height });
+      if (next && next !== words) {
+        reshuffle(next);
+        buildMeshes();
+      }
+    }
+    /* Keep a margin on every side: the nav floats over the top of the stage and
+       the outermost words are the ones that read as clipped. */
+    const fit = ({ x = 0, y = 0, compact = false }) => {
+      const marginX = viewHeight * (compact ? 0.03 : 0.045);
+      // The nav floats over the top of the stage, so the top needs more room.
+      const marginTop = viewHeight * (compact ? 0.06 : 0.1);
+      const marginBottom = viewHeight * (compact ? 0.04 : 0.06);
+      const roomX = sizes.width / 2 - Math.abs(x) - marginX;
+      const roomTop = sizes.height / 2 - y - marginTop;
+      const roomBottom = sizes.height / 2 + y - marginBottom;
+      const target = Math.min(roomX, roomTop, roomBottom);
+      return glyphScaleFor(target, glyphReach, glyphLine) || MAX_GLYPH;
+    };
+    place = Object.assign({ x: 0, y: 0, scale: 1, glyph: 0.008, compact: false }, layout({ width, height, sizes, fit }));
     group.scale.setScalar(place.scale);
     group.position.y = place.y;
     if (!introPlaying) group.position.x = restingX();
@@ -253,6 +338,32 @@ export function mountTextRing(stage, options = {}) {
     if (renderer) renderer.dispose();
   }
 
+  function buildMeshes() {
+    const { MSDFTextGeometry, uniforms } = window.bundle;
+    meshes.forEach(mesh => { group.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); });
+    meshes = words.map(word => {
+      // Clone the library's shared uniform objects so each mesh owns its own.
+      const shared = THREE.UniformsUtils.clone(Object.assign({}, uniforms.common, uniforms.rendering, uniforms.strokes));
+      const material = new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        transparent: true,
+        defines: { IS_SMALL: false },
+        uniforms: Object.assign({
+          uColorBlack: { value: new THREE.Vector3(0.08, 0.08, 0.08) },
+          uSpeed: { value: 0 },
+          uAmplitude: { value: amplitude }
+        }, shared),
+        vertexShader,
+        fragmentShader
+      });
+      material.uniforms.uMap.value = atlas;
+      const mesh = new THREE.Mesh(new MSDFTextGeometry({ text: word, font: fontData }), material);
+      group.add(mesh);
+      return mesh;
+    });
+    glyphReach = ringGlyphReach(words, fontData);
+  }
+
   async function init() {
     if (!canvas) throw new Error('The text ring canvas is missing');
     if (!hasWebGL()) throw new Error('WebGL is unavailable');
@@ -267,27 +378,11 @@ export function mountTextRing(stage, options = {}) {
     group = new THREE.Group();
     scene.add(group);
 
-    const { MSDFTextGeometry, uniforms } = window.bundle;
-    meshes = words.map(word => {
-      // Clone the library's shared uniform objects so each mesh owns its own.
-      const shared = THREE.UniformsUtils.clone(Object.assign({}, uniforms.common, uniforms.rendering, uniforms.strokes));
-      const material = new THREE.ShaderMaterial({
-        side: THREE.DoubleSide,
-        transparent: true,
-        defines: { IS_SMALL: false },
-        uniforms: Object.assign({
-          uColorBlack: { value: new THREE.Vector3(0.08, 0.08, 0.08) },
-          uSpeed: { value: 0 },
-          uAmplitude: { value: amplitude }
-        }, shared),
-        vertexShader: assets.vertexShader,
-        fragmentShader: assets.fragmentShader
-      });
-      material.uniforms.uMap.value = atlas;
-      const mesh = new THREE.Mesh(new MSDFTextGeometry({ text: word, font: assets.font }), material);
-      group.add(mesh);
-      return mesh;
-    });
+    fontData = assets.font;
+    glyphLine = (assets.font.common && assets.font.common.lineHeight) || 53;
+    vertexShader = assets.vertexShader;
+    fragmentShader = assets.fragmentShader;
+    buildMeshes();
 
     loaded = true;
     const reduced = reducedQuery.matches;
