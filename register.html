@@ -244,10 +244,8 @@ async function handleGoogleCallback(){
   const accessToken = params.get('access_token');
   if (!accessToken) return;
   try {
-    const res = await fetch(SB_URL + '/auth/v1/user', {
-      headers: { 'Authorization': 'Bearer ' + accessToken, 'apikey': SB_ANON }
-    });
-    const user = await res.json();
+    const payloadB64 = accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const user = JSON.parse(atob(payloadB64));
     const email = (user && user.email) ? user.email.toLowerCase() : '';
     if (!email.endsWith('@pccoepune.org')) {
       if (typeof toast === 'function') toast('Only @pccoepune.org college Google accounts are allowed.', 'error');
