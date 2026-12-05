@@ -2373,3 +2373,54 @@ body.theme-light .card{background:#ffffff;color:#0f172a;border-color:#e2e8f0}
 @media (max-width:780px){
   .nav-teacher{margin:.45rem 0 0;display:inline-block;justify-self:start}
 }
+
+/* ============================================================
+   V24 — SMOOTH SCROLLING PASS
+   - one single scroller: `overflow-x:auto` on <body> used to create a
+     nested scroll container in several browsers, which made wheel /
+     trackpad scrolling stutter and drift. The x-axis is now clipped on
+     <html> instead, so the page has exactly one scrolling element.
+   - the fixed backdrop layers (canvas + gradients) are isolated with
+     `contain` so they never join the scroll-time layout / paint pass.
+   - the reveal animation lost its per-card `blur()` filter (blur on a
+     translucent card is the most expensive effect on this page) and now
+     animates on the compositor only.
+   ============================================================ */
+html{
+  overflow-x:hidden;
+  overflow-y:auto;
+  scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
+  scroll-padding-top:calc(var(--nav-h) + 22px);
+}
+body{overflow-x:visible;overflow-y:visible;overscroll-behavior-y:auto}
+
+/* keep the fixed backdrop on its own compositor layer so scrolling only
+   translates pixels — it never re-rasterises the gradients or the canvas */
+#stars,body::before,body::after{transform:translateZ(0);backface-visibility:hidden}
+/* progress bar now grows with transform:scaleX() (compositor only) */
+#scroll-progress{width:100% !important;transform:scaleX(0);transform-origin:0 50%;pointer-events:none;will-change:transform}
+
+.reveal{
+  opacity:0;transform:translate3d(0,24px,0);filter:none !important;
+  transition:opacity .55s var(--ease),transform .55s var(--ease);
+}
+.reveal.in{opacity:1;transform:translate3d(0,0,0);filter:none !important}
+
+/* one-shot scroll hint under the hero */
+.scroll-hint{display:flex;justify-content:center;margin:2.2rem auto .2rem;animation:hintBob 2.4s ease-in-out infinite}
+.scroll-hint span{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.44rem .95rem;border-radius:999px;
+  font-size:.73rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:#5b6b86;background:rgba(255,255,255,.74);border:1px solid #e2e9f5;
+  box-shadow:0 8px 22px rgba(16,28,52,.08);
+}
+.scroll-hint i{width:6px;height:6px;border-radius:50%;background:linear-gradient(120deg,#4f46e5,#06b6d4)}
+@keyframes hintBob{0%,100%{transform:translateY(0);opacity:.82}50%{transform:translateY(5px);opacity:1}}
+[data-theme="dark"] .scroll-hint span{color:#a9b7d2;background:rgba(14,22,40,.8);border-color:rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;filter:none !important;transition:none}
+  .scroll-hint{animation:none}
+}
