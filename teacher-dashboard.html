@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher Dashboard | Linkora — Faculty Portal</title>
+<meta name="description" content="Linkora Teacher Portal — assigned classes, students, projects and progress.">
+<meta name="theme-color" content="#eef1f8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23a78bfa'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/img/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}document.documentElement.classList.add("app-page");})();</script>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/teacher.css">
+</head>
+<body class="teacher-app has-sidebar">
+<noscript><div style="padding:2rem;text-align:center">The Teacher Portal requires JavaScript.</div></noscript>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="lk-sidebar" id="t-sidebar">
+  <div class="sb-head">
+    <a href="index.html" class="sb-brand"><span data-logo></span><span class="sb-brand-text">Linkora</span></a>
+    <button class="sb-toggle" id="t-collapse" title="Toggle sidebar" aria-label="Toggle sidebar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="t-sbrole">Faculty · Teacher Portal</div>
+  <nav class="sb-nav" id="t-nav">
+    <a href="#/overview" class="sb-link" data-route="overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span class="sb-label">Dashboard</span></a>
+    <a href="#/classes" class="sb-link" data-route="classes"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span class="sb-label">My Classes</span></a>
+    <a href="#/students" class="sb-link" data-route="students"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg><span class="sb-label">Student Directory</span></a>
+    <a href="#/projects" class="sb-link" data-route="projects"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg><span class="sb-label">Project Monitoring</span></a>
+    <a href="#/teams" class="sb-link" data-route="teams"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg><span class="sb-label">Team Management</span></a>
+    <a href="#/unassigned" class="sb-link" data-route="unassigned"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 8l5 5M22 8l-5 5"/></svg><span class="sb-label">Unassigned Students</span></a>
+    <a href="#/progress" class="sb-link" data-route="progress"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 20v-6M11 20V8M16 20v-9"/></svg><span class="sb-label">Progress Tracking</span></a>
+    <a href="#/reports" class="sb-link" data-route="reports"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span class="sb-label">Reports &amp; Analytics</span></a>
+    <a href="#/notifications" class="sb-link" data-route="notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="sb-label">Notifications</span><span class="sb-badge" id="t-nav-badge" hidden></span></a>
+    <a href="#/profile" class="sb-link" data-route="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.5 19a6 6 0 0111 0"/></svg><span class="sb-label">Profile &amp; Settings</span></a>
+  </nav>
+  <div class="sb-foot">
+    <div class="sb-user" id="t-sbuser" hidden>
+      <div class="t-ava" id="t-sb-ava">—</div>
+      <div class="sb-user-meta"><div class="sb-user-name" id="t-sb-name">…</div><div class="sb-user-cls" id="t-sb-cls">Faculty</div></div>
+    </div>
+    <div class="sb-actions">
+      <button class="sb-btn" id="t-theme" title="Toggle theme">🌙 <span class="sb-foot-label">Theme</span></button>
+      <button class="sb-btn danger" id="t-logout" title="Sign out">⎋ <span class="sb-foot-label">Sign out</span></button>
+    </div>
+  </div>
+</aside>
+<div class="sb-backdrop" id="t-backdrop"></div>
+<button class="sb-mob-btn" id="t-mob" aria-label="Open menu">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+</button>
+
+<!-- ============ TOPBAR ============ -->
+<header class="t-topbar">
+  <a href="index.html" class="t-brand"><span data-logo></span> Linkora</a>
+  <div class="t-search">
+    <svg class="s-ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    <input id="t-gsearch" type="search" placeholder="Search students, PRNs, projects, teams…" autocomplete="off">
+    <div class="t-results" id="t-gresults" hidden></div>
+  </div>
+  <a href="#/notifications" class="t-iconbtn t-bell" id="t-bell" title="Notifications" aria-label="Notifications">
+    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+    <span class="dot"></span>
+  </a>
+  <div style="position:relative">
+    <button class="t-userchip" id="t-uchip" aria-haspopup="true" aria-expanded="false">
+      <span class="t-ava" id="t-ava">—</span>
+      <span class="t-uinfo"><span class="t-uname" id="t-uname">…</span><span class="t-udept" id="t-udept">Faculty</span></span>
+    </button>
+    <div class="t-menu" id="t-umenu">
+      <div style="padding:.45rem .7rem"><b id="t-menu-name" style="font-size:.88rem">—</b>
+        <div class="small muted" id="t-menu-email" style="font-size:.75rem">—</div>
+        <div class="small muted" id="t-menu-classes" style="font-size:.75rem">—</div></div>
+      <div class="sep"></div>
+      <a href="#/profile">⚙ Profile &amp; Settings</a>
+      <a href="#/notifications">🔔 Notifications</a>
+      <div class="sep"></div>
+      <button class="danger" id="t-menu-logout">⎋ Sign out</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ CONTENT ============ -->
+<main class="t-main" id="t-view" tabindex="-1">
+  <div class="t-pagehead"><div><div class="t-crumb">Teacher Portal</div><h1>Loading…</h1></div></div>
+  <div class="t-skels"><div class="t-skel lg"></div><div class="t-skel"></div><div class="t-skel"></div></div>
+</main>
+
+<script src="assets/js/teacher-auth.js"></script>
+<script src="assets/js/teacher-modules.js"></script>
+<script src="assets/js/teacher-dashboard.js"></script>
+</body>
+</html>
