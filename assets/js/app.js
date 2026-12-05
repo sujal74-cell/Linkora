@@ -31,6 +31,51 @@ const NAV = [
   {href:"faculty.html",   label:"Faculty"},
   {href:"admin.html",     label:"Admin"}
 ];
+/* ---------- shared SVG icons ----------
+   One accessible, platform-independent icon set. Every icon is decorative;
+   the surrounding control or avatar carries its accessible name. */
+const ICON_PATHS = {
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.6-4.6 6-4.6s6 1.6 6 4.6M16 5.5a3 3 0 010 5.4M18 14.6c1.8.5 3 1.8 3 4.4"/>',
+  check:'<path d="m5 12 4.5 4.5L19 7"/>',
+  checkCircle:'<circle cx="12" cy="12" r="9"/><path d="m8 12 2.7 2.7L16 9.5"/>',
+  alert:'<path d="M12 3 2.8 19h18.4L12 3z"/><path d="M12 9v4.5M12 16.8h.01"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/>',
+  file:'<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/>',
+  bell:'<path d="M18 8a6 6 0 10-12 0c0 6.5-3 8-3 8h18s-3-1.5-3-8"/><path d="M10.2 20a2 2 0 003.6 0"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/>',
+  folder:'<path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+  inbox:'<path d="M3 12h5l2 3h4l2-3h5"/><path d="M4.5 5h15l1.5 7v7H3v-7L4.5 5z"/>',
+  puzzle:'<path d="M10 3h4v2.5a1.5 1.5 0 103 0V3h4v5h-2.5a1.5 1.5 0 100 3H21v9h-5v-2.5a1.5 1.5 0 10-3 0V20H4v-5h2.5a1.5 1.5 0 100-3H4V5h6V3z"/>',
+  rocket:'<path d="M14.5 4.5c3-1.2 5.2-1 5.2-1s.2 2.2-1 5.2c-1.1 2.3-3.5 4.7-6.4 6.3l-3.8-3.8c1.6-2.9 4-5.3 6-6.7z"/><path d="M8.5 11.2 5 12l-2 4 4.5 1.5M12.8 15.5 12 19l-4 2 1.5-4.5"/><circle cx="15.5" cy="8.5" r="1.4"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
+  sparkles:'<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.7 1.8L21.5 18l-1.8.7L19 20.5l-.7-1.8L16.5 18l1.8-.7L19 16z"/>',
+  shield:'<path d="M12 2 4.5 5v6c0 5 3.2 8.9 7.5 11 4.3-2.1 7.5-6 7.5-11V5L12 2z"/><path d="m9 12 2 2 4-4"/>',
+  logout:'<path d="M10 4H5a2 2 0 00-2 2v12a2 2 0 002 2h5M15 8l4 4-4 4M19 12H9"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  arrowRight:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  chart:'<path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/>',
+  book:'<path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16zM4 18.5A2.5 2.5 0 016.5 16H20"/>',
+  flag:'<path d="M5 21V4M5 4h11l-1.6 3.6L16 11H5"/>',
+  link:'<path d="M10 14a4 4 0 005.66 0l3-3a4 4 0 00-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 00-5.66 0l-3 3a4 4 0 005.66 5.66l1-1"/>',
+  code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  message:'<path d="M4 5h16v11H9l-5 4V5z"/>',
+  paperclip:'<path d="M20 11.5 12.5 19a5 5 0 01-7-7L13 4.5a3.3 3.3 0 014.7 4.7l-7.4 7.4a1.7 1.7 0 01-2.4-2.4l6.9-6.9"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>'
+};
+function icon(name, extra){
+  const cls = extra ? ` icon ${extra}` : ' icon';
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.sparkles}</svg>`;
+}
+const EMOJI_ICONS = {'✨':'sparkles','📭':'inbox','📄':'file','✉':'mail','🧩':'puzzle','🎉':'checkCircle','🤝':'users','🔔':'bell','🔍':'search','🎯':'target','📁':'folder','📅':'calendar','⏰':'clock','⚙':'settings','✅':'checkCircle','🚀':'rocket','•':'bell','⏳':'clock','＋':'plus','✓':'check','!':'alert','i':'info','🌙':'moon','☀️':'sun','⎋':'logout','💬':'message','📎':'paperclip','🛡':'shield','🚩':'flag'};
+function iconFor(glyph){ return icon(EMOJI_ICONS[glyph] || 'sparkles'); }
+
 const SB_ICONS = {
   "dashboard.html": '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
   "projects.html": '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>',
@@ -53,7 +98,7 @@ function renderNav(active){
     }).join("");
   });
   if(noSb.includes(active) || document.getElementById("lk-sidebar")) return;
-  if(localStorage.getItem("lk_theme")==="light") document.body.classList.add("theme-light");
+  try{ localStorage.removeItem("lk_theme"); }catch(e){}
   document.body.classList.add("has-sidebar");
   if(localStorage.getItem("lk_sb_collapsed")==="1") document.body.classList.add("sb-collapsed");
 
@@ -69,7 +114,7 @@ function renderNav(active){
   }).join("");
 
   const userHtml = u ? `<a href="profile.html" class="sb-user">
-    <img src="${avatarOf(u)}" alt="${u.name}" onerror="this.style.display='none'">
+    ${avImg(u)}
     <div class="sb-user-meta"><div class="sb-user-name">${u.name}</div><div class="sb-user-cls">${u.cls||"Student"}</div></div>
   </a>` : "";
 
@@ -97,8 +142,8 @@ function renderNav(active){
     <div class="sb-foot">
       ${userHtml}
       <div class="sb-actions">
-        <button class="sb-btn" id="sb-theme-btn" title="Toggle theme">🌙 <span class="sb-foot-label">Theme</span></button>
-        <button class="sb-btn danger" id="sb-logout-btn" title="Sign out">⎋ <span class="sb-foot-label">Sign out</span></button>
+        <button class="sb-btn" id="sb-theme-btn" title="Toggle theme" aria-pressed="${document.documentElement.getAttribute('data-theme')==='dark'}">${icon(document.documentElement.getAttribute('data-theme')==='dark'?'sun':'moon')} <span class="sb-foot-label">Theme</span></button>
+        <button class="sb-btn danger" id="sb-logout-btn" title="Sign out">${icon('logout')} <span class="sb-foot-label">Sign out</span></button>
       </div>
     </div>`;
 
@@ -112,8 +157,15 @@ function renderNav(active){
     localStorage.setItem("lk_sb_collapsed", document.body.classList.contains("sb-collapsed")?"1":"0");
   };
   document.getElementById("sb-theme-btn").onclick = ()=>{
-    document.body.classList.toggle("theme-light");
-    localStorage.setItem("lk_theme", document.body.classList.contains("theme-light")?"light":"dark");
+    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem("linkora_theme", next); }catch(e){}
+    const b = document.getElementById("sb-theme-btn");
+    if(b){
+      b.innerHTML = icon(next === "dark" ? "sun" : "moon") + ' <span class="sb-foot-label">Theme</span>';
+      b.setAttribute("aria-pressed", String(next === "dark"));
+      b.title = next === "dark" ? "Switch to light mode" : "Switch to dark mode";
+    }
   };
   document.getElementById("sb-logout-btn").onclick = ()=>logout();
 }
@@ -122,7 +174,7 @@ function renderNav(active){
 function toast(msg, kind="ok"){
   let box = document.getElementById("toasts");
   if(!box){ box = document.createElement("div"); box.id="toasts"; document.body.appendChild(box); }
-  const ic = kind==="ok"?"✓":kind==="warn"?"!":"i";
+  const ic = icon(kind==="ok"?"checkCircle":kind==="warn"?"alert":"info");
   const t = document.createElement("div");
   t.className = "toast "+kind;
   t.innerHTML = `<div class="ic">${ic}</div><div>${msg}</div>`;
@@ -131,9 +183,9 @@ function toast(msg, kind="ok"){
 }
 
 /* ---------- auth ---------- */
-const PUBLIC_PAGES = ["index.html","login.html","register.html","about.html"];
+const PUBLIC_PAGES = ["index.html","login.html","register.html","about.html","motion-lab.html","404.html"];
 function requireAuth(){
-  const page = location.pathname.split("/").pop() || "index.html";
+  const page = document.querySelector('meta[name="linkora-page"]')?.content || location.pathname.split("/").pop() || "index.html";
   if(!PUBLIC_PAGES.includes(page) && !db.user){
     const next = encodeURIComponent(page + location.search);
     location.replace("login.html?next=" + next);
@@ -142,25 +194,34 @@ function requireAuth(){
 function loginAs(id){
   db.user = id; db.users.find(u=>u.id===id).notifications = db.users.find(u=>u.id===id).notifications;
   saveDB();
-  const n = new URLSearchParams(location.search).get("next");
-  toast("Welcome back, "+U(id).name.split(" ")[0]+" 👋");
-  setTimeout(()=>location.href = n || "dashboard.html", 700);
+  const requested = new URLSearchParams(location.search).get("next") || "dashboard.html";
+  const allowed = /^(dashboard|projects|project-details|create-project|matches|applications|workspace|notifications|faculty|admin|profile)\.html(?:\?[^#]*)?$/;
+  const n = allowed.test(requested) ? requested : "dashboard.html";
+  toast("Welcome back, "+U(id).name.split(" ")[0]);
+  setTimeout(()=>location.href = n, 700);
 }
 function logout(){ db.user=null; saveDB(); location.href="index.html"; }
 function me(){ return db.user ? U(db.user) : null; }
 
 /* ---------- media helpers ---------- */
-const AVATARS = {u1:'aarav',u2:'sneha',u3:'rohan',u4:'isha',u5:'karan',u6:'neha',u7:'aditya',u8:'pooja',u9:'vikram',u10:'meera'};
 const THUMBS = {"Web Development":'proj-web.png',"Mobile App":'proj-health.png',"Machine Learning":'proj-study.png',
   "Data Science":'proj-placement.png','IoT':'proj-iot.png',"Cybersecurity":'proj-security.png',
   "Cloud / DevOps":'proj-web.png',"Blockchain":'proj-security.png',"AR/VR":'proj-study.png',
   "Robotics":'proj-iot.png',"Social Impact":'proj-web.png',"FinTech":'proj-placement.png',
   "HealthTech":'proj-health.png',"EdTech":'proj-study.png',"Automation":'proj-iot.png'};
 function thumbOf(p){ return 'assets/img/' + (THUMBS[p.domain] || 'proj-web.png'); }
-function avatarOf(u){ return 'assets/img/avatars/' + (AVATARS[u.id] || 'aarav') + '.png'; }
+const AVATAR_TONES = ['240,240,240','215,215,215','190,190,190','230,230,230','200,200,200','248,248,248'];
+function avatarTone(u){
+  const id = u && u.id ? String(u.id) : 'guest';
+  let sum = 0;
+  for(let i=0;i<id.length;i++) sum += id.charCodeAt(i);
+  return AVATAR_TONES[sum % AVATAR_TONES.length];
+}
 function avImg(u, cls){
-  if(!u) return '';
-  return `<img class="avatar ${cls||''}" src="${avatarOf(u)}" alt="${u.name}" title="${u.name}" loading="lazy" onerror="this.style.display='none'">`;
+  const klass = `avatar ${cls||''}`.trim();
+  const tone = avatarTone(u);
+  if(!u) return `<span class="${klass}" role="img" aria-label="Guest" style="--avatar-rgb:${tone}">${icon('user')}</span>`;
+  return `<span class="${klass}" role="img" aria-label="${u.name}" title="${u.name}" style="--avatar-rgb:${tone}">${icon('user')}</span>`;
 }
 
 /* ---------- shared rendering helpers ---------- */
@@ -172,8 +233,8 @@ function skillChips(u, lim){
   return (lim?s.slice(0,lim):s).map(x=>`<span class="chip skill">${x.n} <b style="opacity:.7">${x.p}</b></span>`).join("");
 }
 function scoreRing(v, sm=false){
-  const c = v>=75?"#34d399":v>=50?"#22d3ee":"#fbbf24";
-  return `<div class="score ${sm?'sm':''}" style="--v:${v};--c:${c}"><span>${v}</span></div>`;
+  const tone = v>=75 ? "#FFFFFF" : v>=50 ? "#D4D4D4" : "#A3A3A3";
+  return `<div class="score ${sm?'sm':''}" style="--v:${v};--c:${tone}"><span>${v}</span></div>`;
 }
 function progress(pct, label){
   return `<div style="margin:.4rem 0 .2rem"><div class="row-b small muted" style="margin-bottom:.3rem"><span>${label||""}</span><b>${pct}%</b></div><div class="bar"><i data-w="${pct}"></i></div></div>`;
@@ -202,12 +263,12 @@ function projectCard(p, opts={}){
       ${sc?`<div class="row" style="gap:.5rem">${scoreRing(sc.total,true)}<span class="small muted">match</span></div>`:`<span class="small muted">by ${owner.name.split(" ")[0]}</span>`}
     </div>
     <div class="row-b small muted" style="margin-top:.75rem;border-top:1px dashed var(--stroke);padding-top:.65rem">
-      <span>⏳ Apply by ${formatDateDMY(p.deadline)}</span><span>${open.length} open role${open.length===1?"":"s"}</span>
+      <span>${icon('clock')} Apply by ${formatDateDMY(p.deadline)}</span><span>${open.length} open role${open.length===1?"":"s"}</span>
     </div>
   </a>`;
 }
 function emptyBox(txt, emoji="✨"){
-  return `<div class="empty"><div class="e">${emoji}</div><p>${txt}</p></div>`;
+  return `<div class="empty"><div class="e">${iconFor(emoji)}</div><p>${txt}</p></div>`;
 }
 
 /* ---------- animations ---------- */
@@ -218,10 +279,28 @@ function animateBars(){
   });
 }
 function revealOnScroll(){
+  /* CSS Scroll Reveal (GSAP Vault): native scroll-driven reveals where the
+     browser supports them, Linkora's existing IntersectionObserver reveal
+     otherwise. Exactly one system owns each element, so two never compete. */
+  const CANON = '.reveal-fade,.reveal-slide-up,.reveal-scale,.reveal-slide-left,.reveal-slide-right';
+  const nativeReveal = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline','view()'));
+  if(!nativeReveal) document.documentElement.classList.add('no-scroll-timeline');
+  const elements = document.querySelectorAll('.reveal,'+CANON);
+  if(!('IntersectionObserver' in window)){
+    elements.forEach(el=>el.classList.add('in'));
+    return;
+  }
   const io = new IntersectionObserver(es=>{
     es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
   }, {threshold:.12});
-  document.querySelectorAll(".reveal").forEach((el,i)=>{ el.style.transitionDelay = (i%6*60)+"ms"; io.observe(el); });
+  document.documentElement.classList.add('motion-reveal-ready');
+  elements.forEach((el,i)=>{
+    const canonical = el.matches(CANON);
+    if(canonical && nativeReveal) return;
+    if(canonical) el.classList.add('reveal');
+    el.style.transitionDelay = (i%6*60)+'ms';
+    io.observe(el);
+  });
 }
 function tiltCards(){
   document.querySelectorAll(".fcard").forEach(c=>{
@@ -283,11 +362,14 @@ function runSplash(){
   if(!s) return;
   let seen = "0";
   try{ seen = sessionStorage.getItem("linkora_intro_v23") || "0"; }catch(e){}
-  if(seen === "1"){ s.remove(); return; }
+  if(seen === "1"){ s.remove(); requestAnimationFrame(()=>document.dispatchEvent(new CustomEvent('linkora:splash-complete'))); return; }
   try{ sessionStorage.setItem("linkora_intro_v23","1"); }catch(e){}
+  let finished = false;
   const finish = ()=>{
+    if(finished) return;
+    finished = true;
     s.classList.add("out");
-    setTimeout(()=>s.remove(), 650);
+    setTimeout(()=>{ s.remove(); document.dispatchEvent(new CustomEvent('linkora:splash-complete')); }, 650);
   };
   let introDelay = 3250;
   try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) introDelay = 550; }catch(e){}
@@ -309,27 +391,37 @@ function closeModal(){ const m=document.getElementById("modal"); if(m) m.classLi
 /* ---------- tabs ---------- */
 function bindTabs(){
   document.querySelectorAll("[data-tabs]").forEach(group=>{
+    if(group.hasAttribute('data-motion-tabs') && window.gsap) return;
     const btns = group.querySelectorAll("button[data-tab]");
     btns.forEach(b=>b.addEventListener("click",()=>{
       const scope = document.querySelector(b.dataset.scope || "body");
-      btns.forEach(x=>x.classList.remove("on")); b.classList.add("on");
-      scope.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on", p.id===b.dataset.tab));
+      btns.forEach(x=>{ const active=x===b; x.classList.toggle('on',active); x.setAttribute('aria-selected',String(active)); x.tabIndex=active?0:-1; });
+      scope.querySelectorAll(".panel").forEach(p=>{ const active=p.id===b.dataset.tab; p.classList.toggle('on',active); p.hidden=!active; });
       animateBars();
     }));
   });
 }
 
 /* ---------- misc ---------- */
-function toggleNav(){
-  document.querySelectorAll(".nav-links").forEach(n=>n.classList.toggle("open"));
+function toggleNav(force){
+  const lists = document.querySelectorAll(".nav-links");
+  const open = typeof force === "boolean" ? force : !document.body.classList.contains("nav-open");
+  document.body.classList.toggle("nav-open", open);
+  lists.forEach(n=>{
+    n.classList.toggle("open", open);
+    n.setAttribute("aria-hidden", String(!open));
+  });
+  document.querySelectorAll(".nav-toggle").forEach(b=>b.setAttribute("aria-expanded", String(open)));
+  const first = open && lists[0] && lists[0].querySelector("a");
+  if(first) setTimeout(()=>first.focus(), 60);
 }
-function initialsOf(name){ return initials(name); }
 
 document.addEventListener("DOMContentLoaded", ()=>{
   document.querySelectorAll("[data-logo]").forEach(el=>el.innerHTML = LOGO_SVG);
-  const page = location.pathname.split("/").pop() || "index.html";
+  const page = document.querySelector('meta[name="linkora-page"]')?.content || location.pathname.split("/").pop() || "index.html";
+  document.documentElement.classList.toggle("app-page", !PUBLIC_PAGES.includes(page));
+  if(!PUBLIC_PAGES.includes(page) && !db.user){ requireAuth(); return; }
   renderNav(page);
-  if(!PUBLIC_PAGES.includes(page)) requireAuth();
   animateBars(); revealOnScroll(); tiltCards(); counters(); bindTabs(); runSplash(); initLogoTilt();
 
   const u = me();
@@ -340,14 +432,29 @@ document.addEventListener("DOMContentLoaded", ()=>{
       b.onclick = logout; c.appendChild(b);
     });
   }
+  document.querySelectorAll(".nav-links").forEach(list=>{
+    list.setAttribute("aria-hidden", String(!list.classList.contains("open")));
+    [...list.querySelectorAll("a")].forEach((link, index)=>{
+      link.style.setProperty("--i", String(index));
+      link.addEventListener("click", ()=>toggleNav(false));
+    });
+  });
+  document.querySelectorAll(".nav-toggle").forEach(b=>b.setAttribute("aria-expanded", "false"));
+  document.addEventListener("keydown", e=>{ if(e.key === "Escape" && document.body.classList.contains("nav-open")) toggleNav(false); });
   document.querySelectorAll("[data-user-name]").forEach(e=>{ if(u) e.textContent = u.name; });
   document.querySelectorAll("[data-user-initials]").forEach(e=>{
-    if(!u){ if(e.tagName === "A") e.href = "login.html"; return; }
-    if(e.tagName === "A"){
-      e.innerHTML = `<img class="avatar" src="${avatarOf(u)}" alt="${u.name}" onerror="this.remove();this.parentElement.textContent='${initials(u.name)}'">`;
-    } else e.textContent = initials(u.name);
+    if(!u){
+      if(e.tagName === "A"){ e.href = "login.html"; e.setAttribute("aria-label","Sign in"); }
+      e.innerHTML = icon('user');
+      return;
+    }
+    e.style.setProperty('--avatar-rgb', avatarTone(u));
+    e.innerHTML = icon('user');
+    if(e.tagName === "A") e.setAttribute("aria-label", u.name + " profile");
   });
-  document.querySelectorAll("[data-user-avatar]").forEach(e=>{ if(u) e.src = avatarOf(u); });
+  document.querySelectorAll("[data-user-avatar]").forEach(e=>e.remove());
+  /* Static markup can ask for an icon with data-icon="name" (decorative). */
+  document.querySelectorAll("[data-icon]").forEach(el=>{ el.innerHTML = icon(el.dataset.icon, el.dataset.iconSize || ''); });
   document.querySelectorAll("[data-user-meta]").forEach(e=>{ if(u) e.textContent = u.roll+" · "+u.cls; });
   document.querySelectorAll("[data-user-cls]").forEach(e=>{ if(u) e.textContent = u.cls; });
 
@@ -372,6 +479,13 @@ document.addEventListener("DOMContentLoaded", ()=>{
       /* scroll progress bar */
       var prog = document.createElement("div");
       prog.id = "scroll-progress";
+      prog.setAttribute('role','progressbar');
+      prog.setAttribute('aria-label','Page reading progress');
+      prog.setAttribute('aria-valuemin','0');
+      prog.setAttribute('aria-valuemax','100');
+      prog.setAttribute('aria-valuenow','0');
+      var nativeProgress = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'));
+      prog.dataset.driver = nativeProgress ? 'css' : 'js';
       document.body.appendChild(prog);
 
       /* back-to-top */
@@ -382,16 +496,33 @@ document.addEventListener("DOMContentLoaded", ()=>{
       toTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior: reduce ? "auto" : "smooth"}); });
       document.body.appendChild(toTop);
 
-      var nav = document.querySelector(".nav");
-      function onScroll(){
+      var nav = document.querySelector(".nav"), progressTick = false;
+      function updateScroll(){
+        progressTick = false;
         var y = window.scrollY || document.documentElement.scrollTop || 0;
         var h = document.documentElement.scrollHeight - window.innerHeight;
-        prog.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + "%";
+        var pct = h > 0 ? Math.min(100, Math.max(0, (y / h) * 100)) : 0;
+        if(nativeProgress) prog.style.width = '100%';
+        else { prog.style.width = pct + '%'; prog.style.transform = 'scaleX(1)'; }
+        prog.setAttribute('aria-valuenow',String(Math.round(pct)));
         if(nav) nav.classList.toggle("scrolled", y > 24);
+        if(nav && !document.body.classList.contains("nav-open")){
+          var atTop = y < 90;
+          var goingUp = y < (nav._lastY || 0) - 2;
+          if(atTop || goingUp) nav.classList.remove("nav-hidden");
+          else if(y > (nav._lastY || 0) + 6) nav.classList.add("nav-hidden");
+          nav._lastY = y;
+        }
         toTop.classList.toggle("show", y > 520);
       }
+      function onScroll(){
+        if(progressTick) return;
+        progressTick = true;
+        requestAnimationFrame(updateScroll);
+      }
       window.addEventListener("scroll", onScroll, {passive:true});
-      onScroll();
+      window.addEventListener('resize',onScroll,{passive:true});
+      updateScroll();
 
       /* cursor glow */
       var glow = document.createElement("div");
@@ -430,13 +561,13 @@ document.addEventListener("DOMContentLoaded", ()=>{
         var W = 0, H = 0, dpr = 1, nodes = [], maxDist = 145;
         var mx = -9999, my = -9999, cmx = -9999, cmy = -9999, mouseActive = false;
         var palette = [
-          [56, 189, 248],  /* cyan */
-          [59, 130, 246],  /* electric blue */
-          [139, 92, 246],  /* neon purple */
-          [34, 211, 238]   /* bright cyan */
+          [255, 255, 255], /* pure white */
+          [224, 224, 224], /* silver */
+          [188, 188, 188], /* mid grey */
+          [240, 240, 240]  /* soft white */
         ];
         function resize(){
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          dpr = Math.min(window.devicePixelRatio || 1, W < 640 ? 1.5 : 2);
           W = window.innerWidth;
           H = window.innerHeight;
           canvas.width = Math.round(W * dpr);
@@ -445,7 +576,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
           canvas.style.height = H + "px";
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           maxDist = W < 640 ? 110 : 150;
-          var target = W < 640 ? 65 : Math.min(180, Math.max(85, Math.round(W * H / 10500)));
+          var target = W < 640 ? 44 : Math.min(160, Math.max(80, Math.round(W * H / 11500)));
           nodes = [];
           for(var i = 0; i < target; i++){
             var z = 0.2 + Math.random() * 0.8; /* 0.2 = near, 1.0 = far */
@@ -477,16 +608,18 @@ document.addEventListener("DOMContentLoaded", ()=>{
           t += 0.016;
           ctx.clearRect(0, 0, W, H);
 
-          /* soft atmospheric blue & purple lighting */
+          var isLight = document.documentElement.getAttribute("data-theme") === "light";
+          var ink = isLight ? "24,24,24" : "255,255,255";
+          /* soft atmospheric monochrome lighting */
           var g1 = ctx.createRadialGradient(W * 0.22, H * 0.18, 0, W * 0.22, H * 0.18, Math.max(W, H) * 0.55);
-          g1.addColorStop(0, "rgba(59,130,246,0.11)");
-          g1.addColorStop(1, "rgba(59,130,246,0)");
+          g1.addColorStop(0, "rgba(" + ink + ",0.09)");
+          g1.addColorStop(1, "rgba(" + ink + ",0)");
           ctx.fillStyle = g1;
           ctx.fillRect(0, 0, W, H);
 
           var g2 = ctx.createRadialGradient(W * 0.80, H * 0.78, 0, W * 0.80, H * 0.78, Math.max(W, H) * 0.55);
-          g2.addColorStop(0, "rgba(139,92,246,0.10)");
-          g2.addColorStop(1, "rgba(139,92,246,0)");
+          g2.addColorStop(0, "rgba(200,200,200,0.07)");
+          g2.addColorStop(1, "rgba(200,200,200,0)");
           ctx.fillStyle = g2;
           ctx.fillRect(0, 0, W, H);
 
@@ -496,9 +629,9 @@ document.addEventListener("DOMContentLoaded", ()=>{
             cmx += (mx - cmx) * 0.10;
             cmy += (my - cmy) * 0.10;
             var cg = ctx.createRadialGradient(cmx, cmy, 0, cmx, cmy, 210);
-            cg.addColorStop(0, "rgba(99,102,241,0.14)");
-            cg.addColorStop(0.5, "rgba(56,189,248,0.06)");
-            cg.addColorStop(1, "rgba(56,189,248,0)");
+            cg.addColorStop(0, "rgba(255,255,255,0.12)");
+            cg.addColorStop(0.5, "rgba(210,210,210,0.05)");
+            cg.addColorStop(1, "rgba(210,210,210,0)");
             ctx.fillStyle = cg;
             ctx.fillRect(cmx - 210, cmy - 210, 420, 420);
           }
@@ -537,7 +670,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
                 var depthFactor = 1 - (a.z + b.z) * 0.35;
                 var alpha = (1 - Math.sqrt(d2) / maxDist) * 0.26 * depthFactor;
                 if(alpha > 0.015){
-                  ctx.strokeStyle = "rgba(" + a.col[0] + "," + a.col[1] + "," + a.col[2] + "," + alpha.toFixed(3) + ")";
+                  var cStr = isLight ? "36,36,36" : (a.col[0] + "," + a.col[1] + "," + a.col[2]); ctx.strokeStyle = "rgba(" + cStr + "," + alpha.toFixed(3) + ")";
                   ctx.beginPath();
                   ctx.moveTo(a.x, a.y);
                   ctx.lineTo(b.x, b.y);
@@ -552,7 +685,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
               if(dc2 < 28900){
                 var ac = (1 - Math.sqrt(dc2) / 170) * 0.32 * (1.15 - a.z * 0.5);
                 if(ac > 0.02){
-                  ctx.strokeStyle = "rgba(56,189,248," + ac.toFixed(3) + ")";
+                  ctx.strokeStyle = "rgba(255,255,255," + ac.toFixed(3) + ")";
                   ctx.beginPath();
                   ctx.moveTo(a.x, a.y);
                   ctx.lineTo(cmx, cmy);
@@ -572,12 +705,12 @@ document.addEventListener("DOMContentLoaded", ()=>{
             if(p.z < 0.65){
               ctx.beginPath();
               ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
-              ctx.fillStyle = "rgba(" + p.col[0] + "," + p.col[1] + "," + p.col[2] + "," + (alpha * 0.18).toFixed(3) + ")";
+              var pStr = isLight ? "28,28,28" : (p.col[0] + "," + p.col[1] + "," + p.col[2]); ctx.fillStyle = "rgba(" + pStr + "," + (alpha * 0.18).toFixed(3) + ")";
               ctx.fill();
             }
             ctx.beginPath();
             ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(" + p.col[0] + "," + p.col[1] + "," + p.col[2] + "," + alpha.toFixed(3) + ")";
+            var pStr2 = isLight ? "28,28,28" : (p.col[0] + "," + p.col[1] + "," + p.col[2]); ctx.fillStyle = "rgba(" + pStr2 + "," + alpha.toFixed(3) + ")";
             ctx.fill();
           }
 
@@ -611,11 +744,10 @@ document.addEventListener("DOMContentLoaded", ()=>{
   }
   function applyTheme(theme, save){
     var dark = theme === "dark";
-    if(dark) document.documentElement.setAttribute("data-theme", "dark");
-    else document.documentElement.removeAttribute("data-theme");
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     if(save){ try{ localStorage.setItem(KEY, dark ? "dark" : "light"); }catch(e){} }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", dark ? "#0a0f1d" : "#eef1f8");
+    if(meta) meta.setAttribute("content", dark ? "#080808" : "#F6F6F6");
     var btn = document.getElementById("themeToggle");
     if(btn){
       btn.innerHTML = (dark ? SUN : MOON) + '<span class="tt-label">' + (dark ? "Light mode" : "Dark mode") + '</span>';

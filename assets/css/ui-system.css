@@ -1,0 +1,834 @@
+/* ============================================================
+   LINKORA UI SYSTEM — glassmorphism and the consolidated theme layer
+   Loaded last on every page (after styles.css and motion-effects.css).
+   Dark is the default; html[data-theme="light"] switches the palette.
+   Legacy rules in styles.css are overridden here rather than deleted.
+   Verified by scripts/verify-ui.mjs (WCAG contrast, overflow, glass
+   coverage, theme behaviour).
+   ============================================================ */
+
+/* 1. Tokens ------------------------------------------------------ */
+:root{
+  --ui-blur:blur(18px) saturate(150%);
+  --ui-blur-sm:blur(12px) saturate(140%);
+  --ui-blur-lg:blur(24px) saturate(160%);
+  --ui-field-radius:14px;
+  --ui-ease:cubic-bezier(.22,.68,.36,1);
+}
+/* Light is the default theme (also the no-JavaScript fallback); dark is opt-in.
+   --ui-grid is kept separate from --ui-stroke so the page background grid is
+   unchanged by component styling. */
+:root,
+html[data-theme="light"]{
+  color-scheme:light;
+  /* MONOCHROME PAPER — paper-white ground, flat white panels, jet-black ink. */
+  --ui-bg:#F6F6F6;
+  --ui-ambient:
+    radial-gradient(1000px 680px at 8% -14%,rgba(0,0,0,.06),transparent 62%),
+    radial-gradient(900px 620px at 96% -6%,rgba(0,0,0,.04),transparent 60%),
+    radial-gradient(1000px 700px at 54% 116%,rgba(0,0,0,.04),transparent 62%),
+    #F6F6F6;
+  --ui-grid:rgba(0,0,0,.14);
+  --ui-solid:#FFFFFF;
+  --ui-glass:rgba(255,255,255,.80);
+  --ui-glass-strong:rgba(255,255,255,.94);
+  --ui-glass-soft:rgba(255,255,255,.56);
+  --ui-glass-hover:rgba(255,255,255,.96);
+  --ui-glass-opaque:#FFFFFF;
+  --ui-field:rgba(255,255,255,.98);
+  --ui-track:rgba(0,0,0,.09);
+  --ui-band:rgba(255,255,255,.64);
+  --ui-nav:rgba(255,255,255,.90);
+  --ui-sidebar:rgba(255,255,255,.90);
+  --ui-footer:rgba(255,255,255,.72);
+  --ui-stroke:rgba(0,0,0,.11);
+  --ui-stroke-strong:rgba(0,0,0,.20);
+  --ui-highlight:rgba(255,255,255,0);
+  --ui-shadow:0 1px 2px rgba(0,0,0,.04);
+  --ui-shadow-sm:0 1px 2px rgba(0,0,0,.04);
+  --ui-heading:#0A0A0A;
+  --ui-text:#121212;
+  --ui-text-2:#2E2E2E;
+  --ui-muted:#525252;
+  --ui-placeholder:#737373;
+  --ui-accent:#0F0F0F;
+  --ui-accent-hover:#2A2A2A;
+  --ui-accent-text:#0F0F0F;
+  --ui-accent-soft:rgba(0,0,0,.07);
+  --ui-on-accent:#FFFFFF;
+  --ui-focus:#0F0F0F;
+  --ui-focus-ring:rgba(0,0,0,.18);
+  --ui-chip:#FFFFFF;
+  --ui-btn:#FFFFFF;
+  --ui-btn-hover:#F0F0F0;
+  --ui-cta:rgba(255,255,255,.80);
+  --ui-table-head:rgba(0,0,0,.035);
+  --ui-row-hover:rgba(0,0,0,.035);
+  --ui-ok:#121212;    --ui-ok-bg:rgba(0,0,0,.08);   --ui-ok-line:rgba(0,0,0,.24);
+  --ui-warn:#1A1A1A;  --ui-warn-bg:rgba(0,0,0,.07); --ui-warn-line:rgba(0,0,0,.22);
+  --ui-bad:#121212;   --ui-bad-bg:rgba(0,0,0,.10);  --ui-bad-line:rgba(0,0,0,.30);
+  --ui-info:#1A1A1A;  --ui-info-bg:rgba(0,0,0,.07); --ui-info-line:rgba(0,0,0,.22);
+  --ui-brand:#0A0A0A; --ui-brand-bg:rgba(0,0,0,.07); --ui-brand-line:rgba(0,0,0,.22);
+  --ui-score-disc:#FFFFFF;
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  /* MONOCHROME NOIR — obsidian ground, flat charcoal panels, white ink. */
+  --ui-bg:#080808;
+  --ui-ambient:
+    radial-gradient(1000px 680px at 8% -14%,rgba(255,255,255,.10),transparent 62%),
+    radial-gradient(900px 620px at 96% -6%,rgba(200,200,200,.06),transparent 60%),
+    radial-gradient(1000px 700px at 54% 116%,rgba(255,255,255,.05),transparent 62%),
+    #080808;
+  --ui-grid:rgba(255,255,255,.15);
+  --ui-solid:#141414;
+  --ui-glass:rgba(20,20,20,.80);
+  --ui-glass-strong:rgba(16,16,16,.94);
+  --ui-glass-soft:rgba(255,255,255,.04);
+  --ui-glass-hover:rgba(255,255,255,.07);
+  --ui-glass-opaque:#141414;
+  --ui-field:rgba(12,12,12,.96);
+  --ui-track:rgba(255,255,255,.10);
+  --ui-band:rgba(14,14,14,.64);
+  --ui-nav:rgba(10,10,10,.90);
+  --ui-sidebar:rgba(10,10,10,.90);
+  --ui-footer:rgba(10,10,10,.72);
+  --ui-stroke:rgba(255,255,255,.12);
+  --ui-stroke-strong:rgba(255,255,255,.22);
+  --ui-highlight:rgba(255,255,255,0);
+  --ui-shadow:0 1px 2px rgba(0,0,0,.5);
+  --ui-shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --ui-heading:#FFFFFF;
+  --ui-text:#F5F5F5;
+  --ui-text-2:#D4D4D4;
+  --ui-muted:#A3A3A3;
+  --ui-placeholder:#6E6E6E;
+  --ui-accent:#FFFFFF;
+  --ui-accent-hover:#E5E5E5;
+  --ui-accent-text:#FFFFFF;
+  --ui-accent-soft:rgba(255,255,255,.10);
+  --ui-on-accent:#0A0A0A;
+  --ui-focus:#FFFFFF;
+  --ui-focus-ring:rgba(255,255,255,.26);
+  --ui-chip:rgba(255,255,255,.05);
+  --ui-btn:rgba(255,255,255,.06);
+  --ui-btn-hover:rgba(255,255,255,.12);
+  --ui-cta:rgba(20,20,20,.80);
+  --ui-table-head:rgba(255,255,255,.05);
+  --ui-row-hover:rgba(255,255,255,.05);
+  --ui-ok:#F5F5F5;    --ui-ok-bg:rgba(255,255,255,.12);   --ui-ok-line:rgba(255,255,255,.32);
+  --ui-warn:#E5E5E5;  --ui-warn-bg:rgba(255,255,255,.09); --ui-warn-line:rgba(255,255,255,.26);
+  --ui-bad:#EBEBEB;   --ui-bad-bg:rgba(255,255,255,.11);  --ui-bad-line:rgba(255,255,255,.32);
+  --ui-info:#E5E5E5;  --ui-info-bg:rgba(255,255,255,.09); --ui-info-line:rgba(255,255,255,.26);
+  --ui-brand:#FFFFFF; --ui-brand-bg:rgba(255,255,255,.12); --ui-brand-line:rgba(255,255,255,.32);
+  --ui-score-disc:#121212;
+}
+
+/* Legacy variables used by inline styles and older rules inherit the same palette. */
+:root,
+html[data-theme]{
+  --text:var(--ui-text);
+  --muted:var(--ui-muted);
+  --stroke:var(--ui-stroke);
+  --surface:var(--ui-glass);
+  --ok:var(--ui-ok);
+  --warn:var(--ui-warn);
+  --bad:var(--ui-bad);
+  --brand-1:var(--ui-accent);
+  --brand-2:var(--ui-accent-text);
+}
+
+/* 2. Base and ambient field ------------------------------------- */
+html{background:var(--ui-bg) !important;color:var(--ui-text) !important}
+body{background:transparent !important;color:var(--ui-text) !important}
+body::before{background:var(--ui-ambient) !important;display:block !important}
+body::after{
+  display:block !important;
+  opacity:.42 !important;
+  background-image:
+    linear-gradient(to right,var(--ui-grid) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--ui-grid) 1px,transparent 1px) !important;
+  background-size:36px 36px !important;
+  mask-image:none !important;
+  -webkit-mask-image:none !important;
+}
+::selection{background:var(--ui-accent-soft);color:var(--ui-text)}
+
+/* 3. Typography -------------------------------------------------- */
+h1,h2,h3,h4,h5,h6{
+  color:var(--ui-heading) !important;
+  -webkit-text-fill-color:var(--ui-heading) !important;
+  background:none !important;
+  letter-spacing:-.025em;
+}
+h1{letter-spacing:-.035em}
+p,.small,.muted,.k,.sb-user-cls,.hint,.empty p{color:var(--ui-muted)}
+.lead,.motion-hero__lead{color:var(--ui-text-2) !important}
+label,.flabel{color:var(--ui-text-2)}
+.req{color:var(--ui-bad) !important}
+.grad,.brand-text,.sb-brand-text{
+  color:var(--ui-accent-text) !important;
+  -webkit-text-fill-color:var(--ui-accent-text) !important;
+  background:none !important;
+  -webkit-background-clip:border-box;
+  background-clip:border-box;
+}
+.item .t{color:var(--ui-text)}
+.item .s{color:var(--ui-muted)}
+/* One link colour per theme. Components that need another colour set it explicitly. */
+a{color:var(--ui-accent-text)}
+
+/* Icons: one line weight and size scale across the app. */
+.icon{width:18px;height:18px;flex:none;vertical-align:middle;display:inline-block}
+.icon.sm{width:14px;height:14px}
+.icon.lg{width:24px;height:24px}
+.avatar{position:relative;overflow:hidden;background:var(--ui-accent-soft)!important;color:var(--ui-accent-text)!important;border:1px solid var(--ui-stroke-strong)!important}
+.avatar>.icon{width:58%;height:58%}
+.avatar>.icon{width:56%;height:56%;opacity:.92}
+.avatar>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;border:0}
+.sb-user .avatar{width:34px;height:34px;flex:none;border:1.5px solid var(--ui-stroke-strong)}
+.notif-icon{color:var(--ui-accent-text);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ui-accent-soft);flex:none}
+.notif-icon .icon{width:18px;height:18px}
+.empty .e{color:var(--ui-accent-text);display:grid;place-items:center}
+.empty .e .icon{width:32px;height:32px}
+.toast .ic{display:grid;place-items:center}
+.toast .ic .icon{width:15px;height:15px}
+.sb-btn .icon{width:16px;height:16px}
+.stat{position:relative}
+.stat-ic{position:absolute;top:.65rem;right:.7rem;color:var(--ui-accent-text);opacity:.75}
+.stat-ic .icon{width:17px;height:17px}
+.motion-hero__proof{row-gap:.5rem!important}
+.motion-hero__proof .icon{width:15px;height:15px;color:var(--ui-accent-text);margin-right:.2rem}
+.projects .card .icon,.card .small .icon{width:14px;height:14px;margin-right:.15rem}
+
+.orb.a{background:#FFFFFF!important;opacity:.16!important;filter:blur(52px)}
+.orb.b{background:#D4D4D4!important;opacity:.12!important;filter:blur(52px)}
+.orb.c{background:#A3A3A3!important;opacity:.10!important;filter:blur(52px)}
+html[data-theme="light"] .orb.a,html[data-theme="light"] .orb.b,html[data-theme="light"] .orb.c{opacity:.07!important}
+
+/* 4. Glass surfaces ---------------------------------------------- */
+.card,.stat,.fcard,.picard,.kcol,.twrap,.chat,.showcase,.modal .box{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke) !important;
+  box-shadow:var(--ui-shadow),inset 0 1px 0 var(--ui-highlight) !important;
+  -webkit-backdrop-filter:var(--ui-blur);
+  backdrop-filter:var(--ui-blur);
+  color:var(--ui-text);
+}
+/* Nested glass would blur almost nothing useful, so inner surfaces stay translucent and flat. */
+.card .card,.card .stat,.card .fcard,.card .picard,.card .showcase,.card .kcol,
+.card .twrap,.card .chat,.modal .card,.stat .card{
+  background:var(--ui-glass-soft) !important;
+  box-shadow:inset 0 1px 0 var(--ui-highlight) !important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.card:hover{border-color:var(--ui-stroke-strong) !important}
+.fcard:hover,.picard:hover,.card.hover:hover{
+  border-color:var(--ui-stroke-strong) !important;
+}
+.item{
+  background:var(--ui-glass-soft) !important;
+  border:1px solid var(--ui-stroke) !important;
+  box-shadow:none !important;
+}
+.item:hover{background:var(--ui-glass-hover) !important;border-color:var(--ui-stroke-strong) !important}
+.empty{
+  background:var(--ui-glass-soft) !important;
+  border:1px dashed var(--ui-stroke-strong) !important;
+  box-shadow:none !important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  color:var(--ui-muted);
+}
+.pagehead{
+  background:var(--ui-band) !important;
+  border-bottom:1px solid var(--ui-stroke) !important;
+  -webkit-backdrop-filter:var(--ui-blur);
+  backdrop-filter:var(--ui-blur);
+}
+.crumb{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-muted) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+.eyebrow{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-accent-text) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+.eyebrow .dot{background:var(--ui-accent);box-shadow:0 0 0 4px var(--ui-accent-soft)}
+details.acc{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+details.acc summary{color:var(--ui-text)}
+
+/* Panels are transparent containers. The legacy navy panel box made light-theme lists unreadable. */
+.panel{background:transparent !important;border:0 !important;box-shadow:none !important}
+
+/* Top navigation (public pages) and the app-shell sidebar */
+html:not(.app-page) .nav,
+header.nav{
+  background:var(--ui-nav) !important;
+  border:1px solid var(--ui-stroke) !important;
+  box-shadow:var(--ui-shadow-sm),inset 0 1px 0 var(--ui-highlight) !important;
+  -webkit-backdrop-filter:var(--ui-blur);
+  backdrop-filter:var(--ui-blur) !important;
+}
+html.app-page .nav{
+  background:var(--ui-sidebar) !important;
+  -webkit-backdrop-filter:var(--ui-blur-lg);
+  backdrop-filter:var(--ui-blur-lg) !important;
+}
+.nav-links a{color:var(--ui-muted) !important}
+.nav-links a:hover{background:var(--ui-glass-hover) !important;color:var(--ui-text) !important}
+.nav-links a.active{
+  background:var(--ui-accent-soft) !important;
+  color:var(--ui-text) !important;
+  box-shadow:inset 0 0 0 1px var(--ui-stroke-strong) !important;
+}
+.nav-toggle{
+  background:var(--ui-glass-strong) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text) !important;
+}
+.nav-toggle span{background:var(--ui-text) !important}
+@media (max-width:780px){
+  /* Solid: a backdrop-filter nested inside the header's own blur cannot see the page. */
+  .nav-links.open{
+    background:var(--ui-solid) !important;
+    border:1px solid var(--ui-stroke) !important;
+    -webkit-backdrop-filter:var(--ui-blur);
+    backdrop-filter:var(--ui-blur);
+  }
+}
+#themeToggle{
+  background:var(--ui-glass-strong) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-text-2) !important;
+  box-shadow:var(--ui-shadow-sm) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+#themeToggle:hover{background:var(--ui-glass-hover) !important}
+
+.lk-sidebar{
+  background:var(--ui-sidebar) !important;
+  -webkit-backdrop-filter:var(--ui-blur-lg);
+  backdrop-filter:var(--ui-blur-lg) !important;
+  border-right:1px solid var(--ui-stroke) !important;
+  box-shadow:14px 0 44px rgba(0,0,0,.18),inset -1px 0 0 var(--ui-highlight) !important;
+}
+.sb-head,.sb-foot{border-color:var(--ui-stroke) !important}
+.sb-link{color:var(--ui-muted) !important;border-radius:12px !important}
+.sb-link:hover{background:var(--ui-glass-hover) !important;color:var(--ui-text) !important}
+.sb-link.active{
+  background:var(--ui-accent) !important;
+  color:var(--ui-on-accent) !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.36) !important;
+}
+.sb-user,.sb-btn{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text-2) !important;
+}
+.sb-btn:hover{background:var(--ui-glass-hover) !important;border-color:var(--ui-stroke-strong) !important;color:var(--ui-text) !important}
+.sb-btn.danger:hover{color:var(--ui-bad) !important;border-color:var(--ui-bad-line) !important}
+.sb-user-name{color:var(--ui-text) !important}
+.sb-badge{background:var(--ui-accent) !important;color:var(--ui-on-accent) !important;border:0 !important}
+.sb-mob-btn{
+  background:var(--ui-glass-strong) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-text) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+footer{
+  background:var(--ui-footer) !important;
+  border-top:1px solid var(--ui-stroke) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+footer h4{color:var(--ui-heading) !important}
+footer li a,footer .small,footer span,.fbottom{color:var(--ui-muted) !important}
+footer li a:hover{color:var(--ui-text) !important}
+.fbottom{border-top:1px solid var(--ui-stroke) !important}
+
+/* 5. Buttons ----------------------------------------------------- */
+.btn{
+  min-height:44px;
+  background:var(--ui-btn) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-text) !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.20),inset 0 1px 0 var(--ui-highlight) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+  transition:transform .22s var(--ui-ease),background-color .22s,border-color .22s,box-shadow .22s,color .22s;
+}
+.btn:hover{background:var(--ui-btn-hover) !important;border-color:var(--ui-stroke-strong) !important;--lift:-1px}
+.btn:active{transform:translateY(0) scale(.985)}
+.btn-primary{
+  background:var(--ui-accent) !important;
+  border-color:var(--ui-accent) !important;
+  color:var(--ui-on-accent) !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.btn-primary:hover{
+  background:var(--ui-accent-hover) !important;
+  border-color:var(--ui-accent-hover) !important;
+  box-shadow:0 14px 32px rgba(0,0,0,.44),inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
+.btn-ghost{background:transparent !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+.btn-ghost:hover{background:var(--ui-glass-hover) !important}
+.btn-danger{background:var(--ui-bad-bg) !important;border-color:var(--ui-bad-line) !important;color:var(--ui-bad) !important}
+.btn-danger:hover{background:var(--ui-bad-bg) !important;filter:brightness(1.08)}
+.btn-ok{background:var(--ui-ok-bg) !important;border-color:var(--ui-ok-line) !important;color:var(--ui-ok) !important}
+.btn-ok:hover{background:var(--ui-ok-bg) !important;filter:brightness(1.08)}
+.btn-sm{min-height:36px}
+.btn:focus-visible,.btn-primary:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+@media (pointer:coarse){.btn{min-height:46px}.btn-sm{min-height:40px}}
+
+/* 6. Forms ------------------------------------------------------- */
+.input,.select,.textarea,
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,textarea{
+  background-color:var(--ui-field) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-text) !important;
+  border-radius:var(--ui-field-radius);
+  min-height:44px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.12);
+  transition:border-color .2s,box-shadow .2s,background-color .2s;
+}
+::placeholder{color:var(--ui-placeholder);opacity:1}
+.input:focus,.select:focus,.textarea:focus,
+input:focus,select:focus,textarea:focus{
+  border-color:var(--ui-focus) !important;
+  background-color:var(--ui-field) !important;
+  box-shadow:0 0 0 4px var(--ui-focus-ring) !important;
+  outline:none !important;
+}
+select option{background:var(--ui-solid);color:var(--ui-text)}
+input[type="checkbox"],input[type="range"]{accent-color:var(--ui-accent)}
+.field .err{color:var(--ui-bad)}
+.hint{color:var(--ui-muted)}
+
+/* 7. Navigation tabs, badges, chips, progress --------------------- */
+.tabs{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke) !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+  box-shadow:inset 0 1px 0 var(--ui-highlight) !important;
+}
+.tabs button{color:var(--ui-muted) !important;background:transparent !important}
+.tabs button:hover{color:var(--ui-text) !important;background:var(--ui-glass-hover) !important}
+.tabs button.on{background:var(--ui-accent) !important;color:var(--ui-on-accent) !important;box-shadow:0 8px 22px rgba(0,0,0,.34) !important}
+/* The animated tabs keep one pill; the indicator sits inside it. */
+.motion-tabs{background:transparent !important;border:0 !important;box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;padding:0 !important}
+.motion-tabs .tabs__scroller{
+  background:var(--ui-glass) !important;
+  border:1px solid var(--ui-stroke) !important;
+  border-radius:999px;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+  box-shadow:inset 0 1px 0 var(--ui-highlight) !important;
+}
+.motion-tabs .tabs__tab{border-radius:999px}
+.motion-tabs .tabs__tab:not([aria-selected="true"]){color:var(--ui-muted) !important}
+.motion-tabs .tabs__tab[aria-selected="true"]{color:var(--ui-on-accent) !important}
+.motion-tabs .tabs__indicator{background:var(--ui-accent) !important;border-radius:999px;box-shadow:0 8px 22px rgba(0,0,0,.34) !important}
+
+.badge{
+  background:var(--ui-chip) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text-2) !important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.badge.b-ok{background:var(--ui-ok-bg) !important;color:var(--ui-ok) !important;border-color:var(--ui-ok-line) !important}
+.badge.b-warn{background:var(--ui-warn-bg) !important;color:var(--ui-warn) !important;border-color:var(--ui-warn-line) !important}
+.badge.b-bad{background:var(--ui-bad-bg) !important;color:var(--ui-bad) !important;border-color:var(--ui-bad-line) !important}
+.badge.b-info{background:var(--ui-info-bg) !important;color:var(--ui-info) !important;border-color:var(--ui-info-line) !important}
+.badge.b-brand{background:var(--ui-brand-bg) !important;color:var(--ui-brand) !important;border-color:var(--ui-brand-line) !important}
+
+.chip{
+  background:var(--ui-chip) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text-2) !important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.chip.skill{background:var(--ui-accent-soft) !important;border-color:var(--ui-stroke-strong) !important;color:var(--ui-text) !important}
+.chip.pick{cursor:pointer}
+.chip.pick:hover{background:var(--ui-glass-hover) !important;border-color:var(--ui-stroke-strong) !important}
+.chip.pick.on{background:var(--ui-accent) !important;border-color:var(--ui-accent) !important;color:var(--ui-on-accent) !important}
+.showcase-cap .chip{
+  background:rgba(14,14,14,.84) !important;
+  border-color:rgba(255,255,255,.18) !important;
+  color:#F5F5F5 !important;
+  -webkit-backdrop-filter:var(--ui-blur-sm);
+  backdrop-filter:var(--ui-blur-sm);
+}
+.bar{background:var(--ui-track) !important;border:1px solid var(--ui-stroke) !important}
+.bar>i{background:var(--ui-accent) !important;box-shadow:0 0 12px rgba(0,0,0,.40)}
+
+/* 8. Application surfaces: kanban, chat, tables -------------------- */
+.kcol h4{color:var(--ui-muted) !important}
+.kcol h4 span{
+  background:var(--ui-chip) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text-2) !important;
+}
+.ktask{
+  background:var(--ui-glass-strong) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text) !important;
+  box-shadow:var(--ui-shadow-sm),inset 0 1px 0 var(--ui-highlight) !important;
+  cursor:pointer;
+}
+.ktask:hover{border-color:var(--ui-stroke-strong) !important;transform:translateY(-2px)}
+.ktask .meta{color:var(--ui-muted)}
+.chat-body{background:transparent !important}
+.chat-foot{background:var(--ui-glass-soft) !important;border-top:1px solid var(--ui-stroke) !important}
+.msg{
+  background:var(--ui-glass-strong) !important;
+  border:1px solid var(--ui-stroke) !important;
+  color:var(--ui-text) !important;
+  box-shadow:var(--ui-shadow-sm) !important;
+}
+.msg.me{background:var(--ui-accent-soft) !important;border-color:var(--ui-stroke-strong) !important}
+.msg .who{color:var(--ui-accent-text) !important}
+.twrap{background:var(--ui-glass) !important}
+.table th{
+  background:var(--ui-table-head) !important;
+  color:var(--ui-muted) !important;
+  border-bottom:1px solid var(--ui-stroke) !important;
+}
+.table td{color:var(--ui-text-2);border-bottom:1px solid var(--ui-stroke) !important}
+.table tr:hover td{background:var(--ui-row-hover) !important}
+.table td b,.table td strong{color:var(--ui-text)}
+
+/* 9. Overlays: modal and toast ------------------------------------ */
+.modal{background:rgba(0,0,0,.62) !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-theme="light"] .modal{background:rgba(0,0,0,.28) !important}
+.modal .box{background:var(--ui-glass-strong) !important}
+.toast{
+  background:var(--ui-glass-strong) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-text) !important;
+  box-shadow:var(--ui-shadow) !important;
+  -webkit-backdrop-filter:var(--ui-blur);
+  backdrop-filter:var(--ui-blur);
+}
+.toast.ok .ic{background:var(--ui-ok-bg);color:var(--ui-ok)}
+.toast.warn .ic{background:var(--ui-warn-bg);color:var(--ui-warn)}
+.toast.info .ic{background:var(--ui-info-bg);color:var(--ui-info)}
+
+/* 10. Landing page ------------------------------------------------ */
+/* Gauge: accent halo ring with a theme-aware inner disc; numerals sit on the disc. */
+.score{background:var(--ui-accent-soft) !important}
+.score::before{background:var(--ui-score-disc) !important}
+.score span{color:var(--ui-heading) !important;-webkit-text-fill-color:var(--ui-heading) !important}
+/* CTA panel: theme-aware copy (the legacy panel forced white text). */
+.cta-bg h2{color:var(--ui-heading) !important;-webkit-text-fill-color:var(--ui-heading) !important}
+.cta-bg p{color:var(--ui-text-2) !important}
+.stat .n{color:var(--ui-heading)}
+.stat .k{color:var(--ui-muted)}
+.step-num{background:var(--ui-accent) !important;color:var(--ui-on-accent) !important;box-shadow:0 8px 20px rgba(0,0,0,.32) !important}
+.ficon{
+  background:var(--ui-accent-soft) !important;
+  border:1px solid var(--ui-stroke-strong) !important;
+  color:var(--ui-accent-text) !important;
+  box-shadow:none !important;
+}
+.cta-bg{background:var(--ui-cta) !important}
+.motion-typewriter{color:var(--ui-accent-text) !important}
+.motion-typewriter__prefix{color:var(--ui-muted) !important}
+.motion-hero__scroll{color:var(--ui-muted)}
+
+/* 11. Focus, keyboard, and motion-safe defaults ------------------- */
+:focus-visible{outline:2px solid var(--ui-focus);outline-offset:3px}
+a:focus:not(:focus-visible),button:focus:not(:focus-visible){outline:none}
+
+/* 12. Fallbacks: no backdrop-filter support, or less transparency requested */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .card,.stat,.fcard,.picard,.kcol,.twrap,.chat,.showcase,.modal .box,
+  .lk-sidebar,.nav,.pagehead,.toast,.tabs,.btn,.msg,.ktask,.motion-tabs .tabs__scroller{
+    background-color:var(--ui-glass-opaque) !important;
+  }
+}
+@media (prefers-reduced-transparency:reduce){
+  :root{--ui-blur:none;--ui-blur-sm:none;--ui-blur-lg:none}
+  .card,.stat,.fcard,.picard,.kcol,.twrap,.chat,.showcase,.modal .box,
+  .lk-sidebar,.nav,.pagehead,.toast,.tabs,.btn,.msg,.ktask,.item,.empty,
+  .motion-tabs .tabs__scroller,.eyebrow,.crumb,footer,.nav-links.open{
+    background:var(--ui-glass-opaque) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+  }
+}
+
+/* 13. Small screens: lighter blur keeps scrolling smooth on phones. */
+@media (max-width:760px){
+  :root{
+    --ui-blur:blur(12px) saturate(140%);
+    --ui-blur-lg:blur(16px) saturate(150%);
+    --ui-blur-sm:blur(10px) saturate(130%);
+  }
+  .card,.stat,.fcard,.picard{box-shadow:var(--ui-shadow-sm),inset 0 1px 0 var(--ui-highlight) !important}
+}
+
+
+/* 14. Monochrome media + purposeful motion ------------------------------- */
+/* Raster art, the logo mark and the intro splash are shown in greyscale.
+   Logo layers keep their own filters; the .lk wrapper converts the composite. */
+img:not([src$=".svg"]):not(.lk img),
+.motion-hero__backdrop{
+  filter:grayscale(1) contrast(1.06);
+}
+.lk,.splash,.hero::before,.cta-bg::before{filter:grayscale(1)}
+
+/* Cards answer the pointer with a slight lift and tilt — no glare. */
+.card,.stat,.fcard,.picard,.ktask{
+  position:relative;
+  transform:perspective(960px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--lift,0px));
+  transition:transform .28s var(--ui-ease),border-color .25s,background-color .25s;
+}
+.fcard:hover,.picard:hover,.card.hover:hover,.stat:hover{--lift:-3px}
+
+/* Controls ease toward the pointer and lift slightly on hover. */
+.btn,.nav-links a,.sb-link,.chip.pick{
+  position:relative;
+  transform:translate3d(var(--mag-x,0px),calc(var(--mag-y,0px) + var(--lift,0px)),0);
+}
+
+/* Icons draw their strokes on entry and nudge on hover. */
+.icon,.ficon svg,.sb-link svg,.stat-ic svg,.notif-icon svg{
+  transition:transform .3s var(--ui-ease);
+  transform-origin:50% 50%;
+}
+.icon.svg-draw path,.icon.svg-draw circle,.icon.svg-draw rect,
+.ficon svg.svg-draw path,.ficon svg.svg-draw circle,.ficon svg.svg-draw rect{
+  stroke-dasharray:120;
+  stroke-dashoffset:120;
+  animation:ui-svg-draw 1.1s var(--ui-ease) forwards;
+}
+@keyframes ui-svg-draw{to{stroke-dashoffset:0}}
+.btn:hover .icon,.sb-link:hover svg,.fcard:hover .ficon svg,
+.stat:hover .stat-ic .icon,.item:hover .notif-icon .icon{transform:scale(1.08)}
+
+/* Score rings sweep and count up; progress bars ease to their width. */
+.score{
+  background:conic-gradient(var(--ui-accent) calc(var(--p,var(--v,0)) * 1%),var(--ui-track) 0) !important;
+  transition:transform .3s var(--ui-ease);
+}
+.score:hover{transform:scale(1.05)}
+.bar>i{
+  background:var(--ui-accent) !important;
+  box-shadow:none !important;
+  transition:width .85s cubic-bezier(.22,1,.36,1);
+}
+
+/* Staggered entrance for rendered cards, rows and messages. */
+@keyframes ui-enter-rise{
+  0%{transform:perspective(960px) translate3d(0,18px,0) scale(.975)}
+  100%{transform:perspective(960px) translate3d(0,0,0) scale(1)}
+}
+.ui-anim-enter{
+  animation:ui-enter-rise .52s var(--ui-ease) both;
+  animation-delay:var(--enter-delay,0ms);
+}
+.step-num{transition:transform .28s var(--ui-ease)}
+.item:hover .step-num{transform:scale(1.06)}
+
+/* 15. Simple — flat panels, hairlines, quiet chrome ----------------------
+   Reference: the motion lab. White (or obsidian) panels, 1px hairlines,
+   black (or white) type, pill controls and no glows. The page background —
+   ambient field, grid and particle network — is intentionally unchanged. */
+.btn,.btn:hover,.btn-primary,.btn-primary:hover,.btn-ghost,
+.sb-link.active,.tabs button.on,.motion-tabs .tabs__indicator,.step-num,
+.chip.pick.on,#themeToggle,.sb-mob-btn,.toast,.ktask,.msg,.nav-links a.active,
+.lk-sidebar,html.app-page .nav{
+  box-shadow:none !important;
+}
+.btn{border-radius:999px}
+.btn-primary:hover{background:var(--ui-accent-hover) !important;border-color:var(--ui-accent-hover) !important}
+/* The hero keeps one primary action; the second reads as a quiet outline. */
+.motion-hero__actions .btn-primary + .btn-primary{
+  background:var(--ui-btn) !important;
+  border-color:var(--ui-stroke-strong) !important;
+  color:var(--ui-text) !important;
+}
+.motion-hero__actions .btn-primary + .btn-primary:hover{background:var(--ui-btn-hover) !important}
+/* Public header: a full-width bar with a hairline, like the lab. */
+html:not(.app-page) header.nav{
+  top:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  border-radius:0 !important;
+  border:0 !important;
+  border-bottom:1px solid var(--ui-stroke) !important;
+  box-shadow:none !important;
+}
+/* Icon tiles: icons follow the tile ink (a legacy rule forced white strokes). */
+.ficon svg{stroke:currentColor !important}
+/* Sidebar collapse control as a quiet outlined button. */
+.sb-toggle{background:var(--ui-btn) !important;border:1px solid var(--ui-stroke-strong) !important;color:var(--ui-text) !important;box-shadow:none !important}
+.sb-toggle:hover{background:var(--ui-btn-hover) !important;box-shadow:none !important}
+/* Decorative glows and legacy accent strips that still carried colour. */
+.orb,.lk-sidebar::before,.sb-link.active::before{display:none !important}
+/* Score rings: no orbiting dashed ring or drop-shadow glow. */
+.score{filter:none !important}
+.score::after{display:none !important}
+/* Intro splash on the same palette. */
+.splash{background:var(--ui-bg) !important}
+.splash-bar{background:var(--ui-track) !important}
+.splash-bar i{background:var(--ui-accent) !important}
+/* Emoji typed into team chat stay black and white too. */
+.msg{filter:grayscale(1)}
+
+@media (prefers-reduced-motion:reduce){
+  .ui-anim-enter,
+  .icon.svg-draw path,.icon.svg-draw circle,.icon.svg-draw rect,
+  .ficon svg.svg-draw path,.ficon svg.svg-draw circle,.ficon svg.svg-draw rect{
+    animation:none !important;
+    stroke-dasharray:none !important;
+    stroke-dashoffset:0 !important;
+  }
+  .card,.stat,.fcard,.picard,.ktask,.btn,.nav-links a,.sb-link,.chip.pick{
+    transform:none !important;
+    transition:none !important;
+  }
+}
+
+/* 16. Alignment, hidden system scrollbars, scroll-responsive details ---------- */
+/* The page keeps native scrolling but no system scrollbar: orientation comes from
+   the top progress bar and the chapter line. Inner scrollers stay swipeable. */
+html{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar{width:0;height:0}
+body::-webkit-scrollbar{width:0;height:0}
+*{scrollbar-width:none}
+*::-webkit-scrollbar{width:0;height:0;height:0}
+::selection{background:rgba(0,0,0,.14);color:var(--ui-text)}
+html[data-theme="dark"] ::selection{background:rgba(255,255,255,.20);color:var(--ui-text)}
+/* Anchor jumps clear the fixed header. */
+[id]{scroll-margin-top:calc(var(--nav-h) + 1.5rem)}
+
+/* Mobile hero: one straight left-aligned column, headline never wraps mid-phrase. */
+@media (max-width:780px){
+  .motion-hero{padding-top:1.9rem;padding-bottom:3.4rem}
+  .motion-hero .hero-solo{text-align:center}
+  .motion-hero h1{
+    font-size:clamp(1.45rem,7.5vw,2.35rem) !important;
+    line-height:1.06;
+    letter-spacing:-.035em;
+  }
+  .motion-headline__line{white-space:nowrap}
+  .motion-headline__mask{margin-bottom:.06em}
+  .motion-typewriter{justify-content:center;margin:.55rem auto .7rem;min-height:1.6em;font-size:.82rem}
+  .motion-typewriter__visual{display:block;width:100%;text-align:center;overflow:hidden}
+  .motion-hero__lead{font-size:.98rem;line-height:1.55}
+  .motion-hero__proof{justify-content:center;gap:.4rem .9rem !important}
+  .motion-hero__stats{gap:.6rem;margin-top:1.5rem !important}
+  /* auto rows: the legacy rules pad this card heavily, which oversized the
+     implicit rows and clipped the label under the number. */
+  .motion-hero__stats .stat{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;
+    align-content:center;
+    align-items:center;
+    gap:.15rem .35rem;
+    min-height:0;
+    padding:.72rem .8rem;
+    text-align:left;
+  }
+  .motion-hero__stats .stat .n{
+    grid-area:1/1;
+    width:auto;
+    font-size:clamp(1.5rem,6.2vw,1.85rem) !important;
+    line-height:1.05;
+    font-variant-numeric:tabular-nums;
+  }
+  .motion-hero__stats .stat .k{
+    grid-area:2/1/3/3;
+    font-size:.62rem;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    line-height:1.25;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .motion-hero__stats .stat-ic{grid-area:1/2;position:static;justify-self:end;opacity:.5;translate:0 0}
+  /* Scroll cue is the primary "there is more" signal on a phone. */
+  .motion-hero__scroll{display:flex;right:auto;left:50%;translate:-50% 0;bottom:.55rem;font-size:.6rem}
+  .motion-hero__scroll-line{width:44px}
+}
+@media (max-width:400px){
+  .motion-hero__stats{gap:.5rem}
+  .motion-hero__stats .stat{padding:.7rem .7rem}
+  .motion-hero__proof{font-size:.78rem}
+}
+
+/* Immersive touches: the hero recedes as it leaves, and the header tucks away
+   while reading downwards, returning the moment you scroll up. */
+@supports (animation-timeline: view()){
+  html:not(.no-scroll-timeline) .motion-hero__content{
+    animation:ui-hero-exit linear both;
+    animation-timeline:view();
+    animation-range:exit 0% exit 90%;
+  }
+}
+@keyframes ui-hero-exit{
+  from{opacity:1}
+  to{opacity:.28}
+}
+html:not(.app-page) header.nav{transition:transform .32s var(--ui-ease),background-color .3s,border-color .3s}
+html:not(.app-page) header.nav.nav-hidden{transform:translateY(-101%)}
+body.nav-open{overflow:hidden}
+@media (max-width:900px){
+  /* A backdrop-filter on the header would become the containing block for the
+     fixed menu, collapsing the sheet to one row. The header is a solid bar on
+     phones, so drop the blur and let the sheet cover the viewport. */
+  html:not(.app-page) header.nav{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:var(--ui-solid) !important}
+  /* Tapping the menu opens a readable, solid sheet instead of a dropdown. */
+  html:not(.app-page) header.nav .nav-links.open{
+    top:var(--nav-h);
+    left:0;right:0;bottom:0;
+    max-height:none;
+    padding:1.1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+    border:0;
+    border-top:1px solid var(--ui-stroke);
+    border-radius:0;
+    background:var(--ui-solid);
+    overflow-y:auto;
+  }
+  html:not(.app-page) header.nav .nav-links.open a{
+    padding:1rem .9rem;
+    font-size:1.02rem;
+    border-bottom:1px solid var(--ui-stroke);
+    border-radius:0;
+    animation:ui-menu-in .34s var(--ui-ease) both;
+    animation-delay:calc(var(--i,0) * 28ms);
+  }
+  html:not(.app-page) header.nav .nav-links.open a:last-child{border-bottom:0}
+}
+@keyframes ui-menu-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  html:not(.app-page) header.nav{transition:none}
+  html:not(.app-page) header.nav .nav-links.open a{animation:none}
+  @supports (animation-timeline: view()){
+    html:not(.no-scroll-timeline) .motion-hero__content{animation:none}
+  }
+}
