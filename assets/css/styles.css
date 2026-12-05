@@ -2358,3 +2358,18 @@ body.theme-light .card{background:#ffffff;color:#0f172a;border-color:#e2e8f0}
   .lk-sidebar::before,.sb-badge{animation:none}
   .lk-sidebar,.sb-link,.sb-link::after,body.has-sidebar{transition:none}
 }
+
+/* ---------- Teacher Login nav pill (public pages) ---------- */
+.nav-teacher{
+  margin-left:.4rem;padding:.45rem .9rem;border-radius:999px;font-size:.83rem;font-weight:780;
+  letter-spacing:.01em;color:#fff;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(120deg,#5b4bd6,#0e9fc4);
+  border:1px solid rgba(34,211,238,.55);
+  box-shadow:0 4px 14px rgba(34,211,238,.22);
+  transition:.25s cubic-bezier(.22,.68,.36,1);
+}
+.nav-teacher:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(34,211,238,.35);filter:brightness(1.08)}
+.nav-teacher:active{transform:translateY(0)}
+@media (max-width:780px){
+  .nav-teacher{margin:.45rem 0 0;display:inline-block;justify-self:start}
+}

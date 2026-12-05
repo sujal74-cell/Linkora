@@ -173,3 +173,38 @@ every logo placement. Compositor-friendly (transform/opacity only), no WebGL, no
 spinning/bouncing, respects `prefers-reduced-motion`, particles hidden on phones. Applied
 everywhere via the shared `[data-logo]` markup in `assets/js/app.js` with styles in the V24
 section of `assets/css/styles.css`; the splash auto-dismisses at ~3.25s or on click.
+
+## Teacher Portal (v26) — separate faculty login & dashboard
+A dedicated, passwordless **Teacher Portal** was added inside the same site:
+
+- **`teacher-login.html`** — "Welcome Back, Faculty!" email-OTP sign-in (6-digit
+  code, 5-min expiry, 45-s resend cooldown, max 5 wrong attempts). Linked from a
+  new **Teacher Login** pill in the landing navigation and from the student
+  login page. No password field, no public registration.
+- **`teacher-dashboard.html`** — faculty dashboard with a sidebar of 10 modules:
+  Dashboard overview, My Classes (+ class detail), Student Directory (+ student
+  detail), Project Monitoring (+ project detail), Team Management (+ team detail),
+  Unassigned Students (+ suitable vacancies and an **Alert Class Coordinator**
+  action), Progress Tracking, Reports & Analytics (CSV + print-to-PDF),
+  Notifications and Profile & Settings. All statistics are computed from real
+  database records — no hardcoded numbers, empty states instead of fake data.
+- **Backend** — Vercel serverless functions under `api/` (zero npm dependencies):
+  `api/teacher/auth/*` (config, request-otp, verify-otp, session/logout) and
+  `api/teacher/*` data endpoints plus `api/admin/teachers.js` for the Admin
+  Portal's secure teacher management (authorize teachers, assign/change/remove
+  classes, deactivate, announcements, coordinator-alert responses).
+- **Database** — `supabase/migrations/20261205090000_teacher_portal.sql`
+  creates `classes, students, projects, tasks, milestones, files, applications,
+  teachers, teacher_class_assignments, auth_otp_meta, teacher_notifications,
+  coordinator_alerts, audit_logs` seeded from the existing Linkora records, with
+  **RLS enabled and no client policies** (service-role only).
+- **Permissions** — teachers only ever see their assigned classes (re-checked
+  server-side on every request); teachers cannot modify students, PRNs,
+  credentials, teams, global settings or reach the Admin dashboard. Students
+  cannot obtain teacher sessions. Deactivation revokes access immediately.
+- **Environment variables (exactly these four, Vercel):** `SUPABASE_URL`,
+  `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `ADMIN_EMAILS`.
+  Google Client IDs are **not** used — OTP mail is sent by Supabase Auth.
+
+**Setup guide (step-by-step, with the full test checklist):**
+[`docs/TEACHER-SETUP.md`](docs/TEACHER-SETUP.md)

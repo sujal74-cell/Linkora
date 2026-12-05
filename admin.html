@@ -18,6 +18,7 @@
 <link rel="preload" as="image" href="assets/img/hero-dashboard.png">
 <script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/teacher.css">
 
 </head>
 <body>
@@ -46,6 +47,10 @@
   </div>
   <div class="split-b">
     <div class="list">
+      <div class="card" id="at-card">
+        <h3 style="margin-bottom:.6rem">Teacher Portal management</h3>
+        <div class="small muted">Loading secure access…</div>
+      </div>
       <div class="card"><h3 style="margin-bottom:.8rem">Classes</h3><div class="list" id="a-classes"></div>
         <button class="btn btn-primary btn-block mt-1" onclick="toast('New class created')">+ Add class</button></div>
       <div class="card">
@@ -63,6 +68,10 @@
       </div>
     </div>
     <div class="list">
+      <div class="card" id="alert-card">
+        <h3 style="margin-bottom:.5rem">Coordinator alerts</h3>
+        <div class="small muted">Loading…</div>
+      </div>
       <div class="card"><div class="row-b mb-1"><h3 style="margin:0">Student accounts</h3><span class="badge b-ok">All verified</span></div><div id="a-users"></div></div>
       <div class="card"><div class="row-b mb-1"><h3 style="margin:0">Reported content</h3><span class="badge b-bad">Moderation</span></div><div class="list" id="a-reports"></div></div>
     </div>
@@ -115,6 +124,7 @@
 </footer>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/teacher-auth.js"></script>
 <script>
 function pageInit(){}
 
@@ -147,5 +157,6 @@ function dismiss(id){ db.reports = db.reports.filter(x=>x.id!==id); saveDB(); to
 function regenerate(){ db.settings.inviteCode = 'LINKORA-' + Math.floor(1000+Math.random()*9000); saveDB(); toast('New code: '+db.settings.inviteCode); }
 
 </script>
+<script src="assets/js/admin-teachers.js"></script>
 </body>
 </html>
