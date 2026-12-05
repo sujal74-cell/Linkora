@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Team Workspace | Linkora — Class Project Team Platform</title>
 <meta name="description" content="Team chat, tasks, milestones, files, meetings and repository links.">
-<meta name="theme-color" content="#F6F6F6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23FFFFFF'/%3E%3Cstop offset='.5' stop-color='%23BDBDBD'/%3E%3Cstop offset='1' stop-color='%23737373'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#eef1f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23a78bfa'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/img/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <meta property="og:title" content="Linkora — Class Project Team Formation Platform">
@@ -15,10 +15,9 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/img/og-preview.png">
-<script>(function(){try{var t=localStorage.getItem("linkora_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
+<link rel="preload" as="image" href="assets/img/hero-dashboard.png">
+<script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
-<link rel="stylesheet" href="assets/css/motion-effects.css">
-<link rel="stylesheet" href="assets/css/ui-system.css">
 
 </head>
 <body>
@@ -26,7 +25,7 @@
   <div class="container">
     <a href="index.html" class="brand"><span data-logo></span><span class="brand-text">Linkora</span></a>
     <nav class="nav-links" data-nav></nav>
-    <a href="profile.html" class="avatar" title="My profile" data-user-initials aria-label="Account"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4"/></svg></a>
+    <a href="profile.html" class="avatar" title="My profile" data-user-initials>LK</a>
     <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -56,47 +55,40 @@
       </div>
       <div class="card pad-sm">
         <h3 style="margin-bottom:.7rem">Repository</h3>
-        <div class="item" style="padding:.6rem .8rem"><div class="notif-icon"><span data-icon="code"></span></div>
+        <div class="item" style="padding:.6rem .8rem"><div style="font-size:1.2rem">🐙</div>
           <div class="grow"><div class="t small" id="w-repo">—</div><div class="s">Shared with all accepted members</div></div></div>
         <button class="btn btn-sm btn-block mt-1" onclick="toast('Repository access granted to team')">Manage access</button>
       </div>
     </div>
     <div>
-      <section class="tabs motion-tabs" id="workspace-tabs" data-tabs data-motion-tabs aria-label="Team workspace sections">
-        <div class="tabs__strip">
-          <div class="tabs__scroller" role="tablist" aria-label="Workspace">
-            <span class="tabs__indicator" aria-hidden="true"></span><span class="tabs__hover" aria-hidden="true"></span>
-            <button class="tabs__tab on" type="button" role="tab" id="tab-chat" data-tab="w-p-chat" aria-controls="w-p-chat" aria-selected="true" tabindex="0">Chat</button>
-            <button class="tabs__tab" type="button" role="tab" id="tab-tasks" data-tab="w-p-tasks" aria-controls="w-p-tasks" aria-selected="false" tabindex="-1">Tasks</button>
-            <button class="tabs__tab" type="button" role="tab" id="tab-miles" data-tab="w-p-miles" aria-controls="w-p-miles" aria-selected="false" tabindex="-1">Milestones</button>
-            <button class="tabs__tab" type="button" role="tab" id="tab-files" data-tab="w-p-files" aria-controls="w-p-files" aria-selected="false" tabindex="-1">Files</button>
-            <button class="tabs__tab" type="button" role="tab" id="tab-meet" data-tab="w-p-meet" aria-controls="w-p-meet" aria-selected="false" tabindex="-1">Meetings</button>
+      <div class="tabs mb-1" data-tabs>
+        <button class="on" data-tab="w-p-chat">Chat</button>
+        <button data-tab="w-p-tasks">Tasks</button>
+        <button data-tab="w-p-miles">Milestones</button>
+        <button data-tab="w-p-files">Files</button>
+        <button data-tab="w-p-meet">Meetings</button>
+      </div>
+      <div class="panel on" id="w-p-chat">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="chat">
+            <div class="chat-body" id="w-chat"></div>
+            <div class="chat-foot"><input class="input" id="w-input" placeholder="Message your team…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn btn-primary" onclick="sendMsg()">Send</button></div>
           </div>
         </div>
-        <div class="tabs__panels">
-          <div class="panel tabs__panel on" id="w-p-chat" role="tabpanel" aria-labelledby="tab-chat" tabindex="0">
-            <div class="card" style="padding:0;overflow:hidden">
-              <div class="chat">
-                <div class="chat-body" id="w-chat"></div>
-                <div class="chat-foot"><input class="input" id="w-input" placeholder="Message your team…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn btn-primary" onclick="sendMsg()">Send</button></div>
-              </div>
-            </div>
+      </div>
+      <div class="panel" id="w-p-tasks">
+        <div class="card">
+          <div class="row mb-1" style="gap:.5rem">
+            <input class="input" id="w-task" placeholder="New task, e.g. Design login screen">
+            <button class="btn btn-primary" onclick="addTask()">Add</button>
           </div>
-          <div class="panel tabs__panel" id="w-p-tasks" role="tabpanel" aria-labelledby="tab-tasks" tabindex="0" hidden>
-            <div class="card">
-              <div class="row mb-1" style="gap:.5rem">
-                <input class="input" id="w-task" placeholder="New task, e.g. Design login screen">
-                <button class="btn btn-primary" onclick="addTask()">Add</button>
-              </div>
-              <p class="small muted">Click a task card to move it across the board.</p>
-              <div class="kanban" id="w-kanban"></div>
-            </div>
-          </div>
-          <div class="panel tabs__panel" id="w-p-miles" role="tabpanel" aria-labelledby="tab-miles" tabindex="0" hidden><div class="card"><div class="list" id="w-miles"></div></div></div>
-          <div class="panel tabs__panel" id="w-p-files" role="tabpanel" aria-labelledby="tab-files" tabindex="0" hidden><div class="card"><div class="list" id="w-files"></div></div></div>
-          <div class="panel tabs__panel" id="w-p-meet" role="tabpanel" aria-labelledby="tab-meet" tabindex="0" hidden><div class="card"><div class="list" id="w-meet"></div></div></div>
+          <p class="small muted">Click a task card to move it across the board.</p>
+          <div class="kanban" id="w-kanban"></div>
         </div>
-      </section>
+      </div>
+      <div class="panel" id="w-p-miles"><div class="card"><div class="list" id="w-miles"></div></div></div>
+      <div class="panel" id="w-p-files"><div class="card"><div class="list" id="w-files"></div></div></div>
+      <div class="panel" id="w-p-meet"><div class="card"><div class="list" id="w-meet"></div></div></div>
     </div>
   </div>
 </main>
@@ -145,10 +137,8 @@
     </div>
   </div>
 </footer>
-<script src="assets/js/vendor/gsap.min.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
-<script src="assets/js/motion-effects.js"></script>
 <script>
 function pageInit(){}
 
@@ -181,17 +171,17 @@ function renderWorkspace(){
     </div>`).join('');
 
   document.getElementById('w-miles').innerHTML = db.milestones.filter(m=>m.project===p.id).map(m=>`
-    <div class="item"><div class="notif-icon">${icon(m.done?'checkCircle':'target')}</div>
+    <div class="item"><div style="font-size:1.2rem">${m.done?'✅':'🎯'}</div>
       <div class="grow"><div class="t">${m.title}</div><div class="s">Due ${m.date}</div></div>
       <span class="badge ${m.done?'b-ok':'b-warn'}">${m.done?'Complete':'Pending'}</span></div>`).join('') || emptyBox('No milestones planned.','🎯');
 
   document.getElementById('w-files').innerHTML = db.files.filter(f=>f.project===p.id).map(f=>`
-    <div class="item"><div class="notif-icon">${icon('paperclip')}</div>
+    <div class="item"><div style="font-size:1.2rem">📎</div>
       <div class="grow"><div class="t">${f.name}</div><div class="s">${f.size} · added by ${U(f.by).name} on ${f.date}</div></div>
       <button class="btn btn-sm" onclick="toast('Opening shared link…')">Open</button></div>`).join('') || emptyBox('No files shared yet.','📁');
 
   document.getElementById('w-meet').innerHTML = db.meetings.filter(m=>m.project===p.id).map(m=>`
-    <div class="item"><div class="notif-icon">${icon('calendar')}</div>
+    <div class="item"><div style="font-size:1.2rem">📅</div>
       <div class="grow"><div class="t">${m.title}</div><div class="s">${m.when} · ${m.where}</div></div>
       <button class="btn btn-sm btn-ok" onclick="toast('You joined: ${m.title}')">Join</button></div>`).join('') || emptyBox('No meetings scheduled.','📅');
 
@@ -205,7 +195,6 @@ function renderWorkspace(){
       <div class="bar thin"><i data-w="${c.total?Math.round(c.done/c.total*100):0}"></i></div></div>`).join('');
   document.getElementById('w-repo').textContent = p.github || 'Not linked yet';
   animateBars();
-  if(window.slidingTabs) requestAnimationFrame(()=>window.slidingTabs.refresh());
 }
 function cycle(id){
   const t = db.tasks.find(x=>x.id===id); if(!t) return;
