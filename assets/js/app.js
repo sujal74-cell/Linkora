@@ -497,23 +497,45 @@ document.addEventListener("DOMContentLoaded", ()=>{
       document.body.appendChild(toTop);
 
       var nav = document.querySelector(".nav"), progressTick = false;
+      var docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var lastAriaPct = -1;
+      function measureDoc(){
+        docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      }
+      if(typeof ResizeObserver !== "undefined"){
+        try{ new ResizeObserver(measureDoc).observe(document.documentElement); }catch(e){}
+      }
       function updateScroll(){
         progressTick = false;
         var y = window.scrollY || document.documentElement.scrollTop || 0;
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        var pct = h > 0 ? Math.min(100, Math.max(0, (y / h) * 100)) : 0;
-        if(nativeProgress) prog.style.width = '100%';
-        else { prog.style.width = pct + '%'; prog.style.transform = 'scaleX(1)'; }
-        prog.setAttribute('aria-valuenow',String(Math.round(pct)));
-        if(nav) nav.classList.toggle("scrolled", y > 24);
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+        if(nativeProgress){
+          if(prog.style.width !== '100%') prog.style.width = '100%';
+        } else {
+          prog.style.width = '100%';
+          prog.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
+        }
+        var roundedPct = Math.round(pct);
+        if(roundedPct !== lastAriaPct){
+          lastAriaPct = roundedPct;
+          prog.setAttribute('aria-valuenow', String(roundedPct));
+        }
+        if(nav){
+          var isScrolled = y > 24;
+          if(nav.classList.contains("scrolled") !== isScrolled) nav.classList.toggle("scrolled", isScrolled);
+        }
         if(nav && !document.body.classList.contains("nav-open")){
           var atTop = y < 90;
           var goingUp = y < (nav._lastY || 0) - 2;
-          if(atTop || goingUp) nav.classList.remove("nav-hidden");
-          else if(y > (nav._lastY || 0) + 6) nav.classList.add("nav-hidden");
+          if(atTop || goingUp){
+            if(nav.classList.contains("nav-hidden")) nav.classList.remove("nav-hidden");
+          } else if(y > (nav._lastY || 0) + 6){
+            if(!nav.classList.contains("nav-hidden")) nav.classList.add("nav-hidden");
+          }
           nav._lastY = y;
         }
-        toTop.classList.toggle("show", y > 520);
+        var showTop = y > 520;
+        if(toTop.classList.contains("show") !== showTop) toTop.classList.toggle("show", showTop);
       }
       function onScroll(){
         if(progressTick) return;
@@ -521,7 +543,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
         requestAnimationFrame(updateScroll);
       }
       window.addEventListener("scroll", onScroll, {passive:true});
-      window.addEventListener('resize',onScroll,{passive:true});
+      window.addEventListener('resize', function(){ measureDoc(); onScroll(); }, {passive:true});
       updateScroll();
 
       /* cursor glow */
@@ -567,16 +589,16 @@ document.addEventListener("DOMContentLoaded", ()=>{
           [240, 240, 240]  /* soft white */
         ];
         function resize(){
-          dpr = Math.min(window.devicePixelRatio || 1, W < 640 ? 1.5 : 2);
           W = window.innerWidth;
           H = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, W < 640 ? 1.25 : 1.5);
           canvas.width = Math.round(W * dpr);
           canvas.height = Math.round(H * dpr);
           canvas.style.width = W + "px";
           canvas.style.height = H + "px";
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          maxDist = W < 640 ? 110 : 150;
-          var target = W < 640 ? 44 : Math.min(160, Math.max(80, Math.round(W * H / 11500)));
+          maxDist = W < 640 ? 105 : 140;
+          var target = W < 640 ? 38 : Math.min(105, Math.max(64, Math.round(W * H / 16500)));
           nodes = [];
           for(var i = 0; i < target; i++){
             var z = 0.2 + Math.random() * 0.8; /* 0.2 = near, 1.0 = far */

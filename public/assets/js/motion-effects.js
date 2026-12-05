@@ -98,10 +98,11 @@
       landingEntrance();
       initSpotlight();
       document.documentElement.classList.add('motion-gsap-ready');
-      Promise.all([
-        loadScript('vendor/typewriter-text.js'),
-        loadScript('vendor/image-clip-reveal.js')
-      ]).then(function () {
+      var tasks = [loadScript('vendor/typewriter-text.js')];
+      if (document.querySelector('[data-clip-reveal]')) {
+        tasks.push(loadScript('vendor/image-clip-reveal.js'));
+      }
+      Promise.all(tasks).then(function () {
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ScrollTrigger.refresh(); });
         var showcase = document.querySelector('.motion-showcase__clip img');
         if (showcase && !showcase.complete) showcase.addEventListener('load', function () { ScrollTrigger.refresh(); }, { once: true });
