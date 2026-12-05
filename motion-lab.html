@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion Lab | Linkora</title>
+<meta name="description" content="An isolated Linkora experiment with Three.js, MSDF typography and scroll-driven circular text.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" type="image/png" href="assets/img/brand/favicon.png">
+<script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('linkora_theme')==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();</script>
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/motion-effects.css">
+<link rel="stylesheet" href="assets/css/ui-system.css">
+<link rel="stylesheet" href="assets/css/motion-lab.css">
+</head>
+<body class="motion-lab-page">
+<a class="lab-skip" href="#lab-notes">Skip experiment</a>
+<header class="lab-nav">
+  <a class="brand" href="index.html"><img src="assets/img/linkora-network-logo.png" alt="" width="34" height="34"><span class="brand-text">Linkora</span></a>
+  <span class="lab-nav__tag">Experimental motion lab</span>
+  <button type="button" class="lab-icon-button" id="lab-theme" aria-label="Switch color theme">Theme</button>
+  <a class="btn btn-sm" href="index.html">Back to Linkora</a>
+</header>
+<main>
+  <section class="lab-scroll" aria-labelledby="lab-title">
+    <div class="lab-stage" id="lab-stage">
+      <canvas id="webgl" aria-hidden="true"></canvas>
+      <div class="lab-fallback" id="lab-fallback" aria-hidden="true"><span>YOUR TEAM IS</span><strong>ONE LINK AWAY</strong><i></i></div>
+      <div class="lab-stage__top">
+        <span class="eyebrow"><span class="dot"></span> WebGL experiment</span>
+        <h1 id="lab-title">Ideas in orbit.<br><span>Teams in motion.</span></h1>
+        <p>Scroll to rotate the Linkora message through a field of MSDF type.</p>
+      </div>
+      <div class="lab-controls" aria-label="Motion experiment controls">
+        <div class="lab-control"><label for="lab-speed">Orbit response <output id="lab-speed-value" for="lab-speed">70%</output></label><input id="lab-speed" type="range" min="20" max="140" value="70" step="10"></div>
+        <div class="lab-control"><label for="lab-distortion">Scroll distortion <output id="lab-distortion-value" for="lab-distortion">40%</output></label><input id="lab-distortion" type="range" min="0" max="100" value="40" step="10"></div>
+        <button type="button" class="btn btn-sm" id="lab-replay">Replay entrance</button>
+        <button type="button" class="btn btn-sm" id="lab-pause" aria-pressed="false">Pause motion</button>
+      </div>
+      <p class="lab-status" id="lab-status" role="status">Preparing the local MSDF scene…</p>
+      <span class="lab-scroll-cue" aria-hidden="true">Native scroll <i></i></span>
+    </div>
+  </section>
+  <section class="lab-notes container" id="lab-notes">
+    <span class="eyebrow">Under the surface</span>
+    <h2>A contained experiment,<br>not a new application runtime.</h2>
+    <div class="lab-note-grid">
+      <article class="card"><span>01</span><h3>MSDF typography</h3><p>The original Neuton multi-channel signed-distance-field atlas keeps lettering crisp while the circular scene changes perspective.</p></article>
+      <article class="card"><span>02</span><h3>Trigonometric motion</h3><p>Each text mesh uses sine and cosine placement from the Codrops source. Scroll velocity drives the original vertex-shader distortion.</p></article>
+      <article class="card"><span>03</span><h3>Native scrolling</h3><p>No scroll hijacking, smooth-scroll library, GUI runtime or Vite plugin. Rendering pauses when settled, hidden, or explicitly paused.</p></article>
+    </div>
+    <p class="lab-credit">Adapted from <a href="https://github.com/davidfaure/3d-text-circle-animation-codrops">3D Text Circle Animation</a> by David Faure and Codrops. MIT license and original notices are preserved in <code>licenses/codrops/</code>.</p>
+  </section>
+</main>
+<script src="assets/js/vendor/gsap.min.js"></script>
+<script type="module" src="assets/js/motion-lab.js"></script>
+</body>
+</html>
