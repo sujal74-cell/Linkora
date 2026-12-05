@@ -1,317 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Teacher Login | Linkora — Faculty Portal</title>
-<meta name="description" content="Sign in to the Linkora Teacher Portal with your college email.">
-<meta name="theme-color" content="#eef1f8">
-<meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23a78bfa'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
-<link rel="icon" type="image/png" sizes="512x512" href="assets/img/brand/favicon.png">
-<link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
-<script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
-<link rel="stylesheet" href="assets/css/teacher.css">
 </head>
-<body class="teacher-login-page">
+<body>
 <header class="nav">
-  <div class="container">
+  <div class="container nav-inner">
     <a href="index.html" class="brand"><span data-logo></span><span class="brand-text">Linkora</span></a>
-    <nav class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="login.html">Student login</a>
-      <a href="about.html">About</a>
-    </nav>
-    <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    <nav class="nav-links" data-nav></nav>
+    <div class="nav-actions" data-nav-actions></div>
   </div>
 </header>
 
-<main class="tl-main">
-  <div class="container tl-grid">
-    <!-- Branding panel -->
-    <section class="tl-brand">
-      <span class="tl-mark" data-logo></span>
-      <span class="eyebrow">Faculty portal</span>
-      <h1>Welcome Back, <span class="grad">Faculty!</span></h1>
-      <p class="tl-sub">Sign in to monitor your students and guide their project journey.</p>
-      <ul class="tl-points">
-        <li><span>✓</span> Passwordless sign-in with your college email</li>
-        <li><span>✓</span> Assigned classes, teams and project progress</li>
-        <li><span>✓</span> Unassigned-student alerts to the class coordinator</li>
-        <li><span>✓</span> Read-only monitoring — student accounts stay protected</li>
-      </ul>
-      <p class="tl-foot">Students use the <a href="login.html">student login</a> · Administration uses the <a href="admin.html">Admin Portal</a></p>
-    </section>
-
-    <!-- Login card -->
-    <section class="tl-card card">
-      <!-- Setup notice (shown when the backend is not configured) -->
-      <div class="t-setup" id="setupBox" hidden>
-        <div class="e">🔧</div>
-        <h3>Backend not configured yet</h3>
-        <p class="small">This portal needs a Supabase project and these environment variables set on Vercel:</p>
-        <ul class="t-envlist" id="missingList"></ul>
-        <p class="small muted">Follow <b>docs/TEACHER-SETUP.md</b> to finish setup, then reload this page.</p>
+<main class="section">
+<div class="container" style="max-width:460px">
+  <div class="card" style="padding:1.8rem">
+    <div style="display:flex;align-items:center;gap:.65rem;margin-bottom:1rem">
+      <span data-logo style="width:40px;height:40px"></span>
+      <div>
+        <span class="badge b-brand">Faculty Portal</span>
       </div>
+    </div>
+    <h1 style="font-size:1.65rem;margin-bottom:.25rem">Welcome Back, Faculty!</h1>
+    <p class="small muted mb-2">Sign in to monitor your students and guide their project journey.</p>
 
-      <!-- STEP 1 — email -->
-      <div class="t-step" id="stepEmail">
-        <div class="t-cardhead">
-          <span class="t-stepnum">1</span>
-          <div><h2>Teacher sign in</h2><p class="small muted">Enter your registered college email — we'll send a 6-digit code. No password required.</p></div>
-        </div>
-        <div class="t-banner" id="emailBanner" hidden></div>
-        <form id="emailForm" novalidate>
-          <div class="field">
-            <label>College email</label>
-            <input class="input" type="email" name="email" id="emailInput" required
-                   placeholder="you@pccoepune.org" autocomplete="email">
-            <div class="hint">Only emails added by your administrator can sign in.</div>
-          </div>
-          <button class="btn btn-primary btn-block" id="sendBtn" type="submit">Send sign-in code</button>
-        </form>
-        <p class="small muted t-legal">Authorized teachers only · Codes expire in 5 minutes</p>
+    <form id="t-email-form" onsubmit="requestTeacherOtp(event)" novalidate>
+      <div class="field">
+        <label>Registered College Email <span class="req">*</span></label>
+        <input class="input" id="t-email" type="email" required placeholder="faculty@pccoepune.org">
+        <div class="hint">Passwordless Email OTP · Authorized faculty only</div>
       </div>
+      <button class="btn btn-primary btn-block" id="t-send-btn" type="submit">Send 6-Digit OTP</button>
+    </form>
 
-      <!-- STEP 2 — OTP -->
-      <div class="t-step" id="stepOtp" hidden>
-        <div class="t-cardhead">
-          <span class="t-stepnum">2</span>
-          <div><h2>Enter your code</h2><p class="small muted">We sent a 6-digit code to <b id="otpEmail"></b></p></div>
-        </div>
-        <div class="t-banner" id="otpBanner" hidden></div>
-        <div class="t-otp" id="otpBoxes" aria-label="6-digit verification code">
-          <input inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1">
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 2">
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 3">
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 4">
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 5">
-          <input inputmode="numeric" maxlength="1" aria-label="Digit 6">
-        </div>
-        <button class="btn btn-primary btn-block mt-1" id="verifyBtn" disabled>Verify &amp; open dashboard</button>
-        <div class="row-b mt-1 t-otpfoot">
-          <button class="btn btn-ghost btn-sm" id="resendBtn" disabled>Resend code in <span id="resendTimer">45</span>s</button>
-          <button class="btn btn-ghost btn-sm" id="changeEmailBtn">← Change email</button>
-        </div>
-        <p class="small muted t-legal">Maximum 5 incorrect attempts per code.</p>
+    <div id="t-otp-step" style="display:none">
+      <p class="small mb-2">We sent a verification code to <strong id="t-email-label" style="color:var(--brand-2)"></strong>. Enter it below to access the Faculty Portal.</p>
+      <div class="field">
+        <label>Verification OTP <span class="req">*</span></label>
+        <input class="input" id="t-otp-input" maxlength="10" inputmode="numeric" placeholder="Enter OTP code" style="letter-spacing:.25em;font-weight:700;text-align:center">
       </div>
+      <button type="button" class="btn btn-primary btn-block" id="t-verify-btn" onclick="verifyTeacherOtp()">Verify &amp; Sign in</button>
+      <div class="row-b mt-1">
+        <button type="button" class="btn btn-sm" id="t-resend-btn" onclick="resendTeacherOtp()">Resend OTP</button>
+        <button type="button" class="btn btn-sm" onclick="backToEmail()">← Change email</button>
+      </div>
+    </div>
 
-      <!-- SUCCESS -->
-      <div class="t-step t-success" id="stepDone" hidden>
-        <div class="t-check">✓</div>
-        <h2>Verification successful</h2>
-        <p class="small muted" id="doneMsg">Opening your teacher dashboard…</p>
-      </div>
-    </section>
+    <p class="small muted mt-2" style="text-align:center">Student? <a href="login.html" style="color:var(--brand-2)">Go to Student Login →</a></p>
   </div>
+</div>
 </main>
 
-<footer>
-  <div class="container">
-    <div class="fbottom">
-      <span>© 2026 Linkora · Faculty Portal</span>
-      <span class="row" style="gap:1rem"><a href="index.html" class="small">Home</a><a href="login.html" class="small">Student login</a></span>
-    </div>
-  </div>
-</footer>
-
-<script src="assets/js/teacher-auth.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
 <script>
-(function () {
-  var next = new URLSearchParams(location.search).get("next") || "";
-  var errParam = new URLSearchParams(location.search).get("error") || "";
-  var currentEmail = "";
-  var resendInt = null;
+const SB_URL = "https://kvvejemdawsehgydyzkt.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8";
+let _teacherRecord = null, _resendTimer = null, _attempts = 0;
 
-  var $ = id => document.getElementById(id);
-  var sendBtn = $("sendBtn"), verifyBtn = $("verifyBtn"), resendBtn = $("resendBtn");
-  var boxes = Array.from(document.querySelectorAll("#otpBoxes input"));
+if(localStorage.getItem("lk_teacher_session")){
+  try{
+    const s = JSON.parse(localStorage.getItem("lk_teacher_session"));
+    if(s && s.email && s.exp > Date.now()) location.replace("teacher-dashboard.html");
+  }catch(_){}
+}
 
-  function showStep(id) {
-    ["stepEmail", "stepOtp", "stepDone"].forEach(s => { $(s).hidden = (s !== id); });
-  }
-  function banner(elId, msg, kind) {
-    var b = $(elId);
-    if (!msg) { b.hidden = true; return; }
-    b.hidden = false;
-    b.className = "t-banner " + (kind || "warn");
-    b.textContent = msg;
-  }
-  function loading(btn, on, label) {
-    if (on) { btn.dataset.label = btn.textContent; btn.classList.add("loading"); btn.disabled = true; btn.textContent = label || "Please wait…"; }
-    else { btn.classList.remove("loading"); btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
-  }
-  function startCooldown(sec) {
-    clearInterval(resendInt);
-    var left = sec;
-    resendBtn.disabled = true;
-    resendBtn.innerHTML = 'Resend code in <span id="resendTimer">' + left + "</span>s";
-    resendInt = setInterval(function () {
-      left--;
-      if (left <= 0) {
-        clearInterval(resendInt);
-        resendBtn.disabled = false;
-        resendBtn.textContent = "Resend code";
-      } else {
-        resendBtn.innerHTML = 'Resend code in <span id="resendTimer">' + left + "</span>s";
-      }
-    }, 1000);
-  }
-  function friendly(err) {
-    var c = err.code;
-    if (c === "unregistered") return { m: err.message, k: "warn" };
-    if (c === "cooldown" || c === "hour_cap") return { m: err.message, k: "warn" };
-    if (c === "otp_expired") return { m: err.message || "This code has expired. Request a new one.", k: "warn" };
-    if (c === "otp_invalid") return { m: err.message || "Invalid code.", k: "warn" };
-    if (c === "too_many_attempts") return { m: err.message, k: "bad" };
-    if (c === "not_configured") return { m: err.message, k: "bad" };
-    if (c === "session_revoked") return { m: err.message, k: "warn" };
-    return { m: err.message || "Something went wrong. Please try again.", k: "bad" };
-  }
+function startCooldown(){
+  const btn = document.getElementById("t-resend-btn");
+  clearInterval(_resendTimer);
+  let sec = 60; btn.disabled = true; btn.textContent = `Resend OTP (${sec}s)`;
+  _resendTimer = setInterval(()=>{
+    sec--;
+    if(sec <= 0){ clearInterval(_resendTimer); btn.disabled = false; btn.textContent = "Resend OTP"; }
+    else btn.textContent = `Resend OTP (${sec}s)`;
+  }, 1000);
+}
 
-  /* ---------- boot ---------- */
-  TA.config().then(function (cfg) {
-    if (!cfg.teacherConfigured) {
-      $("setupBox").hidden = false;
-      $("missingList").innerHTML = (cfg.missing || []).map(v => "<li><code>" + TA.esc(v) + "</code></li>").join("");
-      $("stepEmail").hidden = true;
+async function requestTeacherOtp(e){
+  if(e) e.preventDefault();
+  const email = (document.getElementById("t-email").value || "").trim().toLowerCase();
+  if(!email){ toast("Please enter your college email.", "warn"); return; }
+  const btn = document.getElementById("t-send-btn");
+  btn.disabled = true; btn.textContent = "Checking authorization…";
+  try{
+    const res = await fetch(`${SB_URL}/rest/v1/teachers?email=eq.${encodeURIComponent(email)}&active=eq.true&select=*`, {
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+    });
+    const rows = res.ok ? await res.json() : [];
+    if(!Array.isArray(rows) || !rows.length){
+      toast("Unregistered or inactive teacher account. Contact Admin.", "warn");
+      btn.disabled = false; btn.textContent = "Send 6-Digit OTP";
       return;
     }
-    /* already signed in? → straight to the dashboard */
-    return TA.session().then(function (s) {
-      if (s.authed && s.role === "teacher") {
-        location.replace(next || "teacher-dashboard.html");
-        return;
-      }
-      if (errParam === "session_expired") banner("emailBanner", "Your session expired. Please sign in again.", "warn");
-      else if (errParam === "revoked") banner("emailBanner", "Your teacher account was deactivated. Contact your administrator.", "bad");
-      else if (errParam === "network") banner("emailBanner", "Could not reach the server. Check your connection and try again.", "bad");
-      else if (errParam === "forbidden") banner("emailBanner", "You are not authorized for that area.", "warn");
+    _teacherRecord = rows[0];
+    btn.textContent = "Sending OTP…";
+    const otpRes = await fetch(`${SB_URL}/auth/v1/otp`, {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, create_user: true })
     });
-  }).catch(function () {
-    banner("emailBanner", "Could not reach the sign-in service. Please try again shortly.", "bad");
-  });
-
-  /* ---------- step 1: request OTP ---------- */
-  $("emailForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = $("emailInput").value.trim().toLowerCase();
-    banner("emailBanner", "");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      banner("emailBanner", "Enter a valid email address.", "warn");
+    if(!otpRes.ok){
+      const err = await otpRes.json().catch(()=>({}));
+      toast(err.msg || err.message || "Could not send OTP. Check SMTP/rate limit.", "warn");
+      btn.disabled = false; btn.textContent = "Send 6-Digit OTP";
       return;
     }
-    loading(sendBtn, true, "Sending code…");
-    TA.api("/api/teacher/auth/request-otp", { method: "POST", body: { email: email, portal: "teacher" } })
-      .then(function (d) {
-        currentEmail = email;
-        $("otpEmail").textContent = email;
-        boxes.forEach(b => { b.value = ""; });
-        verifyBtn.disabled = true;
-        banner("otpBanner", d.message || ("A 6-digit code was sent to " + email + "."), "ok");
-        showStep("stepOtp");
-        startCooldown(d.resendAfter || 45);
-        setTimeout(() => boxes[0].focus(), 60);
-      })
-      .catch(function (err) {
-        var f = friendly(err);
-        banner("emailBanner", f.m, f.k);
-        if (err.code === "not_configured") {
-          TA.config().then(function (cfg) {
-            $("setupBox").hidden = false;
-            $("missingList").innerHTML = (cfg.missing || []).map(v => "<li><code>" + TA.esc(v) + "</code></li>").join("");
-            $("stepEmail").hidden = true;
-          });
-        }
-      })
-      .then(function () { loading(sendBtn, false); });
-  });
-
-  /* ---------- OTP boxes ---------- */
-  function otpValue() { return boxes.map(b => b.value).join(""); }
-  function refreshVerify() { verifyBtn.disabled = otpValue().length !== 6; }
-  boxes.forEach(function (b, i) {
-    b.addEventListener("input", function () {
-      b.value = b.value.replace(/\D/g, "").slice(0, 1);
-      if (b.value && i < 5) boxes[i + 1].focus();
-      refreshVerify();
-      if (otpValue().length === 6) submitOtp();
-    });
-    b.addEventListener("keydown", function (e) {
-      if (e.key === "Backspace" && !b.value && i > 0) boxes[i - 1].focus();
-      if (e.key === "ArrowLeft" && i > 0) boxes[i - 1].focus();
-      if (e.key === "ArrowRight" && i < 5) boxes[i + 1].focus();
-    });
-    b.addEventListener("paste", function (e) {
-      e.preventDefault();
-      var t = (e.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
-      t.split("").forEach(function (ch, j) { if (boxes[j]) boxes[j].value = ch; });
-      boxes[Math.min(t.length, 5)].focus();
-      refreshVerify();
-      if (t.length === 6) submitOtp();
-    });
-  });
-
-  function submitOtp() {
-    var code = otpValue();
-    if (code.length !== 6) return;
-    banner("otpBanner", "");
-    loading(verifyBtn, true, "Verifying…");
-    TA.api("/api/teacher/auth/verify-otp", {
-      method: "POST", body: { email: currentEmail, code: code, portal: "teacher" }
-    }).then(function (d) {
-      clearInterval(resendInt);
-      showStep("stepDone");
-      var target = next || d.redirect || "teacher-dashboard.html";
-      if (next) target = next;
-      $("doneMsg").textContent = "Welcome, " + (d.name || d.teacher && d.teacher.full_name || "faculty") + " — opening your dashboard…";
-      setTimeout(function () { location.replace(target); }, 550);
-    }).catch(function (err) {
-      var f = friendly(err);
-      banner("otpBanner", f.m, f.k);
-      if (err.code === "otp_invalid") {
-        boxes.forEach(b => { b.value = ""; });
-        boxes[0].focus();
-        refreshVerify();
-      }
-      if (err.code === "otp_expired" || err.code === "too_many_attempts") {
-        boxes.forEach(b => { b.value = ""; });
-        refreshVerify();
-        resendBtn.disabled = false;
-        resendBtn.textContent = "Request a new code";
-      }
-      if (err.code === "not_configured" || err.code === "session_revoked") {
-        setTimeout(function () { location.href = "teacher-login.html"; }, 1400);
-      }
-    }).then(function () { loading(verifyBtn, false); verifyBtn.disabled = otpValue().length !== 6; });
+    _attempts = 0;
+    document.getElementById("t-email-form").style.display = "none";
+    document.getElementById("t-otp-step").style.display = "block";
+    document.getElementById("t-email-label").textContent = email;
+    startCooldown();
+    toast("A verification code has been sent to your email address.");
+  }catch(_){
+    toast("Network error. Please try again.", "warn");
   }
-  verifyBtn.addEventListener("click", submitOtp);
+  btn.disabled = false; btn.textContent = "Send 6-Digit OTP";
+}
 
-  resendBtn.addEventListener("click", function () {
-    if (!currentEmail) return;
-    resendBtn.disabled = true;
-    TA.api("/api/teacher/auth/request-otp", { method: "POST", body: { email: currentEmail, portal: "teacher" } })
-      .then(function (d) {
-        banner("otpBanner", "A new code was sent to " + currentEmail + ".", "ok");
-        startCooldown(d.resendAfter || 45);
-        boxes.forEach(b => { b.value = ""; });
-        boxes[0].focus();
-        refreshVerify();
-      })
-      .catch(function (err) {
-        var f = friendly(err);
-        banner("otpBanner", f.m, f.k);
-        startCooldown(err.data && err.data.retryAfter ? err.data.retryAfter : 15);
-      });
-  });
-  $("changeEmailBtn").addEventListener("click", function () {
-    clearInterval(resendInt);
-    showStep("stepEmail");
-    banner("emailBanner", "");
-    $("emailInput").focus();
-  });
-})();
+function resendTeacherOtp(){ requestTeacherOtp(); }
+function backToEmail(){
+  clearInterval(_resendTimer);
+  document.getElementById("t-otp-step").style.display = "none";
+  document.getElementById("t-email-form").style.display = "block";
+}
+
+async function verifyTeacherOtp(){
+  if(_attempts >= 5){ toast("Maximum incorrect attempts reached. Request a new OTP.", "warn"); return; }
+  const code = (document.getElementById("t-otp-input").value || "").trim();
+  if(!code){ toast("Please enter the OTP code.", "warn"); return; }
+  const btn = document.getElementById("t-verify-btn");
+  btn.disabled = true; btn.textContent = "Verifying…";
+  try{
+    const res = await fetch(`${SB_URL}/auth/v1/verify`, {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: _teacherRecord.email, token: code, type: "email" })
+    });
+    if(!res.ok){
+      _attempts++;
+      toast("Invalid or expired OTP (" + _attempts + "/5 attempts).", "warn");
+      btn.disabled = false; btn.textContent = "Verify & Sign in";
+      return;
+    }
+    const authData = await res.json();
+    localStorage.setItem("lk_teacher_session", JSON.stringify({
+      id: _teacherRecord.id,
+      name: _teacherRecord.name,
+      email: _teacherRecord.email,
+      department: _teacherRecord.department,
+      designation: _teacherRecord.designation,
+      assigned_classes: _teacherRecord.assigned_classes || [],
+      access_token: authData.access_token || "",
+      exp: Date.now() + 8 * 3600 * 1000
+    }));
+    toast("Verified! Welcome, " + _teacherRecord.name);
+    setTimeout(()=>location.href = "teacher-dashboard.html", 700);
+  }catch(_){
+    toast("Verification failed. Please try again.", "warn");
+    btn.disabled = false; btn.textContent = "Verify & Sign in";
+  }
+}
 </script>
 </body>
 </html>

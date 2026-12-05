@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Register | Linkora — Class Project Team Platform</title>
 <meta name="description" content="Create your verified Linkora student account.">
-<meta name="theme-color" content="#eef1f8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23a78bfa'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F6F6F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23FFFFFF'/%3E%3Cstop offset='.5' stop-color='%23BDBDBD'/%3E%3Cstop offset='1' stop-color='%23737373'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/img/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <meta property="og:title" content="Linkora — Class Project Team Formation Platform">
@@ -15,8 +15,10 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/img/og-preview.png">
-<script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
+<script>(function(){try{var t=localStorage.getItem("linkora_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/motion-effects.css">
+<link rel="stylesheet" href="assets/css/ui-system.css">
 
 </head>
 <body>
@@ -24,7 +26,7 @@
   <div class="container">
     <a href="index.html" class="brand"><span data-logo></span><span class="brand-text">Linkora</span></a>
     <nav class="nav-links" data-nav></nav>
-    <a href="profile.html" class="avatar" title="My profile" data-user-initials>LK</a>
+    <a href="profile.html" class="avatar" title="My profile" data-user-initials aria-label="Account"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4"/></svg></a>
     <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -45,11 +47,20 @@
       <h2 style="font-size:1.5rem;margin-bottom:.2rem">Create account</h2>
       <p class="small mb-2">Already registered? <a href="login.html" style="color:var(--brand-2);font-weight:700">Log in</a></p>
       <form onsubmit="submitRegister(event)" novalidate>
-        <div class="field"><label>Full name <span class="req">*</span></label><input class="input" name="name" required placeholder="Aarav Sharma"><div class="err"></div></div>
-        <div class="form-row">
-          <div class="field"><label>College email <span class="req">*</span></label><input class="input" name="email" type="email" required placeholder="you@pccoepune.org"><div class="err"></div></div>
-          <div class="field"><label>PRN number <span class="req">*</span></label><input class="input" name="roll" required placeholder="220701"><div class="err"></div></div>
+        <div class="field">
+          <label>College email (@pccoepune.org) <span class="req">*</span></label>
+          <input type="hidden" name="email" required>
+          <div id="google-signin-wrap">
+            <button type="button" class="btn btn-block" id="google-signin-btn" onclick="signInWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:.5rem;background:#151F32;border:1px solid #26364D;color:#F8FAFC">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+              <span>Sign in with Google (@pccoepune.org)</span>
+            </button>
+          </div>
+          <div id="google-verified-badge" style="display:none;margin-top:.45rem;padding:.45rem .65rem;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#34D399;font-size:.84rem;font-weight:600"></div>
+          <div class="err"></div>
         </div>
+        <div class="field"><label>PRN number <span class="req">*</span></label><input class="input" name="roll" required placeholder="126****"><div class="err"></div></div>
+        <div class="field"><label>Full name <span class="req">*</span></label><input class="input" name="name" required><div class="err"></div></div>
         <div class="form-row">
           <div class="field"><label>Class / Division <span class="req">*</span></label>
             <select class="select" name="cls" required>
@@ -76,8 +87,8 @@
         </div>
         <label class="checkline mb-2"><input type="checkbox" name="terms"><span>I agree to the <a href="about.html#terms" style="color:var(--brand-2)">Terms of Use</a> and <a href="about.html#privacy" style="color:var(--brand-2)">Privacy Policy</a>, and confirm I am a student of this class.</span></label>
         <button class="btn btn-primary btn-block">Create my account</button>
-        <button type="button" class="btn btn-ghost btn-block mt-1" onclick="demoLogin()">Continue with demo student</button>
       </form>
+      <p class="small muted center" style="margin:1rem 0 0;font-size:.75rem">Preview mode: use sample details and a test password.<br>No verification email is sent. Your demo workspace is private to this browser.</p>
     </div>
   </div>
 </div>
@@ -127,8 +138,11 @@
     </div>
   </div>
 </footer>
+<script src="assets/js/prn-directory.js"></script>
+<script src="assets/js/vendor/gsap.min.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/motion-effects.js"></script>
 <script>
 function pageInit(){}
 
@@ -137,8 +151,8 @@ function submitRegister(e){
   const f = e.target; let ok = true;
   f.querySelectorAll('[required]').forEach(el=>{
     const err = el.parentElement.querySelector('.err');
-    if(!el.value.trim()){ ok=false; el.style.borderColor='rgba(251,113,133,.7)'; if(err){err.textContent = el.name==='email' ? 'Your @pccoepune.org email is required.' : 'This field is required.'; err.classList.add('show');} }
-    else if(el.name==='email' && !/^[^\s@]+@pccoepune\.org$/i.test(el.value.trim())){ ok=false; el.style.borderColor='rgba(251,113,133,.7)'; if(err){err.textContent='Email must end with @pccoepune.org (e.g. you@pccoepune.org).';err.classList.add('show');} }
+    if(!el.value.trim()){ ok=false; el.style.borderColor='var(--ui-stroke-strong)'; if(err){err.textContent = el.name==='email' ? 'Your @pccoepune.org email is required.' : 'This field is required.'; err.classList.add('show');} }
+    else if(el.name==='email' && !/^[^\s@]+@pccoepune\.org$/i.test(el.value.trim())){ ok=false; el.style.borderColor='var(--ui-stroke-strong)'; if(err){err.textContent='Email must end with @pccoepune.org (e.g. you@pccoepune.org).';err.classList.add('show');} }
     else { el.style.borderColor=''; if(err) err.classList.remove('show'); }
   });
   const code = f.code.value.trim().toUpperCase();
@@ -178,15 +192,78 @@ function submitLogin(e){
   };
   const clsSel = document.querySelector('select[name="cls"]');
   const brSel = document.querySelector('select[name="branch"]');
+  const yrSel = document.querySelector('select[name="year"]');
+  const nameInp = document.querySelector('input[name="name"]');
+  const rollInp = document.querySelector('input[name="roll"]');
   if(clsSel && brSel){
     clsSel.addEventListener('change', ()=>{
       const b = CLS_TO_BRANCH[clsSel.value];
       if(b) brSel.value = b;
     });
   }
+  if(rollInp && window.PRN_DIRECTORY){
+    let lastMatched = '';
+    const tryFillPRN = ()=>{
+      const prn = rollInp.value.trim().toUpperCase();
+      const rec = window.PRN_DIRECTORY[prn];
+      if(rec && prn !== lastMatched){
+        lastMatched = prn;
+        if(nameInp){ nameInp.value = rec.n; nameInp.readOnly = true; }
+        if(clsSel){ clsSel.value = rec.c; clsSel.disabled = true; }
+        if(brSel){ brSel.value = rec.b; brSel.disabled = true; }
+        if(yrSel){ yrSel.value = 'First Year'; yrSel.disabled = true; }
+        if(typeof toast === 'function') toast('Auto-filled details for ' + rec.n + ' (' + rec.c + ')');
+      } else if(!rec && lastMatched){
+        lastMatched = '';
+        if(nameInp){ nameInp.value = ''; nameInp.readOnly = false; }
+        if(clsSel){ clsSel.value = ''; clsSel.disabled = false; }
+        if(brSel){ brSel.selectedIndex = 0; brSel.disabled = false; }
+        if(yrSel){ yrSel.value = ''; yrSel.disabled = false; }
+      }
+    };
+    rollInp.addEventListener('input', tryFillPRN);
+    rollInp.addEventListener('change', tryFillPRN);
+  }
 })();
 function demoLogin(){ loginAs('u1'); }
 
+const SB_URL = 'https://kvvejemdawsehgydyzkt.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5ODU5MzksImV4cCI6MjA5MTU2MTkzOX0.YHj6P_0n8h8K8vV8xQ5vX1Z8zY8vX1Z8zY8vX1Z8zY8';
+const _sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_ANON) : null;
+
+function signInWithGoogle(){
+  const btn = document.getElementById('google-signin-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Redirecting to Google...'; }
+  const redirectTo = window.location.origin + '/register.html';
+  window.location.href = SB_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectTo) + '&hd=pccoepune.org&prompt=select_account';
+}
+
+async function handleGoogleCallback(){
+  if (!window.location.hash.includes('access_token=')) return;
+  const params = new URLSearchParams(window.location.hash.substring(1));
+  const accessToken = params.get('access_token');
+  if (!accessToken) return;
+  try {
+    const payloadB64 = accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const user = JSON.parse(atob(payloadB64));
+    const email = (user && user.email) ? user.email.toLowerCase() : '';
+    if (!email.endsWith('@pccoepune.org')) {
+      if (typeof toast === 'function') toast('Only @pccoepune.org college Google accounts are allowed.', 'error');
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return;
+    }
+    const emailInp = document.querySelector('input[name="email"]');
+    if (emailInp) emailInp.value = email;
+    const badge = document.getElementById('google-verified-badge');
+    const wrap = document.getElementById('google-signin-wrap');
+    if (badge) { badge.textContent = 'Verified: ' + email; badge.style.display = 'block'; }
+    if (wrap) wrap.style.display = 'none';
+    window.history.replaceState({}, document.title, window.location.pathname);
+  } catch (e) {
+    if (typeof toast === 'function') toast('Could not verify Google account. Please try again.', 'error');
+  }
+}
+handleGoogleCallback();
 </script>
 </body>
 </html>

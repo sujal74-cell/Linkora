@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Notifications | Linkora — Class Project Team Platform</title>
 <meta name="description" content="Updates for invitations, applications, deadlines and team activity.">
-<meta name="theme-color" content="#eef1f8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23a78bfa'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F6F6F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23FFFFFF'/%3E%3Cstop offset='.5' stop-color='%23BDBDBD'/%3E%3Cstop offset='1' stop-color='%23737373'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/img/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <meta property="og:title" content="Linkora — Class Project Team Formation Platform">
@@ -15,8 +15,10 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/img/og-preview.png">
-<script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
+<script>(function(){try{var t=localStorage.getItem("linkora_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/motion-effects.css">
+<link rel="stylesheet" href="assets/css/ui-system.css">
 
 </head>
 <body>
@@ -24,7 +26,7 @@
   <div class="container">
     <a href="index.html" class="brand"><span data-logo></span><span class="brand-text">Linkora</span></a>
     <nav class="nav-links" data-nav></nav>
-    <a href="profile.html" class="avatar" title="My profile" data-user-initials>LK</a>
+    <a href="profile.html" class="avatar" title="My profile" data-user-initials aria-label="Account"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4"/></svg></a>
     <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -97,8 +99,10 @@
     </div>
   </div>
 </footer>
+<script src="assets/js/vendor/gsap.min.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/motion-effects.js"></script>
 <script>
 function pageInit(){}
 
@@ -115,8 +119,8 @@ function pageInit(){
 function renderNotifs(){
   const list = db.notifications.filter(n=>nf==='all' || (nf==='unread' ? !n.read : n.type===nf));
   document.getElementById('n-list').innerHTML = list.length ? list.map(n=>`
-    <div class="item" style="align-items:flex-start;${n.read?'':'border-color:rgba(124,92,255,.5);background:rgba(124,92,255,.08)'}">
-      <div style="font-size:1.25rem">${n.icon||'•'}</div>
+    <div class="item" style="align-items:flex-start;${n.read?'':'border-color:var(--ui-stroke-strong);background:var(--ui-accent-soft)'}">
+      <div class="notif-icon">${iconFor(n.icon||'•')}</div>
       <div class="grow"><div class="t">${n.title}</div><div class="s">${n.body}</div><div class="s" style="opacity:.6">${n.time}</div></div>
       ${n.read?'':`<button class="btn btn-sm" onclick="markOne('${n.id}')">Mark read</button>`}
     </div>`).join('') : emptyBox('Nothing here.','🔔');
