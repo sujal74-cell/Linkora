@@ -161,19 +161,45 @@ function submitRegister(e){
   else if(pwd !== cp){ ok=false; toast('Passwords do not match','warn'); }
   if(!f.terms.checked){ ok=false; toast('Please accept the terms and privacy policy','warn'); }
   if(!ok) return;
-  window._pendingReg = {
-    name: f.name.value.trim(),
-    email: f.email.value.trim(),
-    roll: f.roll.value.trim(),
-    cls: f.cls.value,
-    year: f.year.value,
-    branch: f.branch.value
-  };
-  document.querySelector('form[onsubmit="submitRegister(event)"]').style.display = 'none';
-  document.getElementById('otp-step').style.display = 'block';
-  document.getElementById('otp-email-label').textContent = window._pendingReg.email;
-  sendOtpCode();
+  const id = 'u' + (db.users.length + 1);
+  db.users.push({id:id, name:f.name.value.trim(), email:f.email.value.trim(), roll:f.roll.value.trim(),
+    cls:f.cls.value, year:f.year.value, branch:f.branch.value, skills:[], interests:[], roles:[],
+    availability:'', exp:'', bio:'', portfolio:[]});
+  db.user = id; saveDB();
+  toast('Account created! Welcome to Linkora.');
+  setTimeout(()=>location.href='profile.html', 900);
 }
+async function signInWithGoogle(){
+  if(!_sbClient){ toast('Google Sign-In is unavailable. Please refresh.', 'warn'); return; }
+  const { error } = await _sbClient.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin + '/register.html',
+      queryParams: { hd: 'pccoepune.org' }
+    }
+  });
+  if(error) toast(error.message || 'Could not start Google Sign-In', 'warn');
+}
+(async function handleGoogleCallback(){
+  if(!_sbClient) return;
+  const { data } = await _sbClient.auth.getSession();
+  const user = data && data.session && data.session.user;
+  if(!user || !user.email) return;
+  if(!user.email.toLowerCase().endsWith('@pccoepune.org')){
+    await _sbClient.auth.signOut();
+    toast('Only @pccoepune.org college emails are allowed.', 'warn');
+    return;
+  }
+  const emailInp = document.querySelector('input[name="email"]');
+  const gBtn = document.getElementById('google-signin-btn');
+  if(emailInp){
+    emailInp.value = user.email;
+    emailInp.style.display = 'block';
+    emailInp.readOnly = true;
+  }
+  if(gBtn) gBtn.style.display = 'none';
+  toast('Google account verified: ' + user.email);
+})();
 const _sbClient = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(
   "https://kvvejemdawsehgydyzkt.supabase.co",
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8"
