@@ -354,9 +354,8 @@ section{padding:clamp(3rem,7vw,5.5rem) 0;position:relative}
 
 /* ---------- feature / step cards ---------- */
 .fcard{padding:1.5rem;border-radius:var(--r-l);border:1px solid var(--stroke);background:#1E1E1E;transition:.35s var(--ease);position:relative;overflow:hidden}
-.fcard::after{content:"";position:absolute;inset:0;background:#1E1E1E;opacity:0;transition:opacity .35s}
+.fcard::after{display:none}
 .fcard:hover{transform:translateY(-7px);border-color:var(--stroke-2)}
-.fcard:hover::after{opacity:1}
 .ficon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:1rem;background:#1E1E1E;border:1px solid var(--stroke-2)}
 .ficon svg{width:23px;height:23px;stroke:#BDBDBD;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .step{display:flex;gap:1rem;align-items:flex-start}
