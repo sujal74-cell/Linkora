@@ -380,15 +380,33 @@ document.addEventListener("DOMContentLoaded", ()=>{
       document.body.appendChild(toTop);
 
       var nav = document.querySelector(".nav");
-      function onScroll(){
+      /* Scroll work is throttled to one paint per frame and only touches
+         compositor properties (transform / opacity) plus two class flips,
+         so wheel, trackpad and touch scrolling stay smooth. */
+      var ticking = false, lastY = -1;
+      function paintScroll(){
+        ticking = false;
         var y = window.scrollY || document.documentElement.scrollTop || 0;
+        if(y === lastY) return;
+        lastY = y;
         var h = document.documentElement.scrollHeight - window.innerHeight;
-        prog.style.width = (h > 0 ? Math.min(100, (y / h) * 100) : 0) + "%";
-        if(nav) nav.classList.toggle("scrolled", y > 24);
-        toTop.classList.toggle("show", y > 520);
+        var p = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+        prog.style.transform = "scaleX(" + p + ")";
+        if(nav){
+          var scrolled = y > 24;
+          if(nav.classList.contains("scrolled") !== scrolled) nav.classList.toggle("scrolled", scrolled);
+        }
+        var showTop = y > 520;
+        if(toTop.classList.contains("show") !== showTop) toTop.classList.toggle("show", showTop);
+      }
+      function onScroll(){
+        if(ticking) return;
+        ticking = true;
+        if(window.requestAnimationFrame) requestAnimationFrame(paintScroll); else paintScroll();
       }
       window.addEventListener("scroll", onScroll, {passive:true});
-      onScroll();
+      window.addEventListener("resize", onScroll, {passive:true});
+      paintScroll();
 
       /* cursor glow */
       var glow = document.createElement("div");
@@ -433,7 +451,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
           [34, 211, 238]   /* bright cyan */
         ];
         function resize(){
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           W = window.innerWidth;
           H = window.innerHeight;
           canvas.width = Math.round(W * dpr);
@@ -442,7 +460,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
           canvas.style.height = H + "px";
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           maxDist = W < 640 ? 110 : 150;
-          var target = W < 640 ? 65 : Math.min(180, Math.max(85, Math.round(W * H / 10500)));
+          var target = W < 640 ? 48 : Math.min(120, Math.max(70, Math.round(W * H / 16000)));
           nodes = [];
           for(var i = 0; i < target; i++){
             var z = 0.2 + Math.random() * 0.8; /* 0.2 = near, 1.0 = far */
