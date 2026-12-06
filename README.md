@@ -1,210 +1,85 @@
-# Linkora — Class Project Team Formation & Collaboration Platform
+# Linkora
 
-Static site: HTML + CSS + vanilla JS. No build step, no dependencies.
-Class:  · Guide: Prof. S. Deshpande
+Linkora is the original static, multi-page class project team formation and collaboration application. Its interface, data model, localStorage workflows, self-hosted assets, and `vercel.json` deployment configuration are preserved.
 
-## IMPORTANT — index.html must be at the ROOT
-After unzipping you should see `index.html` directly inside the folder you deploy:
+## Run the static application
 
-    linkora/
-      index.html      <-- must be here, NOT inside another sub-folder
-      dashboard.html
-      ...
-      assets/
+No install, build, framework, or package-manager step is required:
 
-If Vercel shows "404: page could not be found", your project root contains the
-folder (e.g. `linkora/linkora/index.html`) instead of the files. Fix: open the
-inner folder and deploy the files that sit next to index.html.
+```sh
+python3 -m http.server 3000
+```
 
-## Deploy on Vercel — read START-HERE.txt first
-If Vercel shows "404: page could not be found", the folder you uploaded does not have
-index.html at its top level, or the project's Root Directory is not empty.
-Fix: Settings -> General -> Root Directory -> clear it (must be "."), then Redeploy.
-Backup host: https://app.netlify.com/drop (drag the same folder).
+Open `http://localhost:3000`. Every page is root-level HTML and references `assets/` directly. The included `vercel.json` still deploys the repository as static files with no build command.
 
-## Deploy on Vercel
-1. Unzip. Open the folder and confirm you can see index.html at the top level.
-2. Go to https://vercel.com/new and DRAG THAT FOLDER onto the page, then Deploy.
-   (Or push these files to the ROOT of a GitHub repo and Import it.)
-3. Leave every setting as default — no build command, no output directory.
-   vercel.json is already included.
+Demo access: **Log in → Explore demo workspace**, or PRN `220701` with any password of at least six characters. Registration uses the sample invitation code `LINKORA-2026`. These are demonstration accounts, not production college authentication or email verification.
 
-Local test: `python3 -m http.server 3000` -> http://localhost:3000
+The sandbox also retains its Next.js/PostgreSQL preview adapter. It reads the same root HTML and assets; it is not required by the static application or Vercel deployment.
 
-## Assets included (~13 MB)
-- `assets/img/` — 10 custom illustrations & UI mockups (dashboard, collaboration, faculty
-  analytics, workspace, 6 project thumbnails), hero + section background textures
-- `assets/img/avatars/` — 10 generated student avatars
-- `assets/img/brand/` — Linkora logo, favicon (.png/.ico), apple-touch-icon, logo lockup and
-  `linkora-intro.gif` (the animated logo intro, also rendered live as SVG on the landing page)
-- `assets/fonts/` — Inter (6 weights) + Sora (3 weights) self-hosted woff2, so the site keeps
-  its typography offline and on Vercel
+## Premium motion layer
 
-## Pages (14, as per the brief)
-1. index.html — Landing (animated Linkora logo intro)
-2. register.html + login.html — Register & Login (verified sign-up)
-3. dashboard.html — Student Dashboard
-4. profile.html — Student Profile (skills, proficiency, interests, availability, roles)
-5. projects.html — Project Discovery (filters: domain, skills, vacancies)
-6. project-details.html — Project Details (goals, roles, skills, timeline, members)
-7. create-project.html — Create / Edit Project (+ duplicate-idea detection)
-8. matches.html — Matches (ranked recommendations, compatibility factors, skill gaps)
-9. applications.html — Applications & Invitations
-10. workspace.html — Team Workspace (chat, tasks, milestones, files, meetings, repo)
-11. notifications.html — Notifications
-12. faculty.html — Faculty Dashboard
-13. admin.html — Administration
-14. about.html — About, FAQ & Policies
-(+ 404.html custom error page)
+- `index.html`: canonical GSAP Vault pinned Parallax Hero, WebGL Spotlight Background layered over the existing `#stars` canvas, accessible Typewriter Text, directional Image Clip Reveal, and native CSS scroll reveals.
+- Every page: the existing `#scroll-progress` bar is upgraded with native CSS scroll timelines and an rAF-throttled JavaScript fallback.
+- `workspace.html`: the original five functional panels use GSAP Vault Sliding Indicator Tabs with ARIA, arrow/Home/End keyboard navigation, directional transitions, and measured container heights.
+- `motion-lab.html`: isolated Codrops Three.js/MSDF circular text experiment with original shaders, native scrolling, on-demand rendering, real controls, and static fallback.
 
-## Notes
-- A demo student (Aarav Sharma) is signed in automatically so every page works.
-  Login page also accepts: aarav.sharma@pccoepune.org / PRN 220701 / any 6+ char password.
-- Data lives in browser localStorage; Administration -> "Reset demo data" restores it.
+The motion code is modular in `assets/js/motion-effects.js`, `assets/js/motion-lab.js`, `assets/css/motion-effects.css`, and `assets/css/motion-lab.css`. Canonical upstream effect controllers remain separate under `assets/js/vendor/`. Native scrolling is preserved and Lenis is not loaded.
 
-## Visual upgrade (v3)
-Aurora-glass design layer: animated aurora background + starfield, glassmorphism cards with
-cursor-spotlight hover, gradient flow buttons/bars, glowing score rings, scroll progress bar,
-cursor glow and back-to-top. Implemented in `assets/css/styles.css` (V3 section) and the
-effects module at the end of `assets/js/app.js`.
+### Vendored browser dependencies
 
-## Interface v4 — Daylight SaaS theme
-Full light interface: floating glass navbar, white cards with soft shadows, indigo/violet/cyan
-accent system, full-bleed project thumbnails, light forms/tables/badges and a matching light
-splash intro. Implemented as the V4 section in `assets/css/styles.css`; all pages, content and
-features are unchanged.
+- GSAP and ScrollTrigger 3.15.0 — only the pages that need them.
+- Three.js 0.180.0 (`three.module.min.js` + required `three.core.min.js`) — dynamically loaded for the landing spotlight and motion lab.
+- `three-msdf-text-utils` 1.1.7 UMD distribution — motion lab only.
+- Original Codrops Neuton MSDF atlas/metadata and GLSL shaders — motion lab only.
 
-## Layout v5 — app-shell + dark/light toggle
-App pages (Dashboard, Discover, Matches, Workspace, etc.) use a fixed left sidebar layout on
-desktop and the top bar on mobile; the landing hero is centered. A sun/moon toggle in the navbar
-switches between light and dark themes (`data-theme="dark"` on <html>, saved as
-`localStorage.linkora_theme`, applied pre-paint by the inline head script in each page).
-Implemented in the V5 sections of `assets/css/styles.css` and `assets/js/app.js`.
+No runtime CDN request, Vite plugin, framework, GUI package, or npm production dependency was added for these effects. Source notices and licenses are under `licenses/` and in the vendored files.
 
-## Update — theme toggle removed
-The dark/light toggle was removed on request. The site always renders in the bright theme;
-any previously saved `linkora_theme` value is cleared automatically on load. The v5 sidebar
-layout for app pages is unchanged.
+### Source-faithfulness decisions
 
-## Update — project cover images removed
-The neon project cover/thumbnail images were removed on request from Discover project cards,
-Project Details headers and Faculty incomplete-team cards. Nothing was added in their place;
-cards now start directly with the domain badge and title.
+- **CSS Scroll Reveal** uses the package’s canonical API: `.reveal-fade`, `.reveal-slide-up`, `.reveal-scale`, `.reveal-slide-left`, `.reveal-slide-right`, per-element `--reveal-range`, the gentler `--ease-reveal` curve, `overflow-x: clip`, the end-of-page shorter range, `nth-child` row staggering, and the `.no-scroll-timeline` hook. Where native `view()` timelines are unsupported, `revealOnScroll()` hands those elements to Linkora’s existing IntersectionObserver reveal, so one system owns each element.
+- **Scroll Progress Indicator**: the existing `#scroll-progress` top bar was upgraded rather than replaced. It now uses a native `scroll(root)` timeline with an rAF-throttled JavaScript fallback, and keeps `role="progressbar"` plus `aria-valuenow`. The package’s ScrollTrigger-driven bar/ring/rail/percentage variants were deliberately not vendored: the existing bar already computes an exact, reversible percentage, so adding ScrollTrigger for it would be a redundant indicator and a needless dependency.
+- **Lenis** ships inside the Parallax Hero and Image Clip Reveal packages but is never loaded. Both controllers gate on `typeof Lenis !== 'undefined'`, and `document.documentElement.dataset.smooth = 'off'` keeps them off. Native scrolling is preserved everywhere.
+- **Spotlight Background** is layered over, not substituted for, Linkora’s `#stars` neural-network canvas: the WebGL canvas is `mix-blend-mode: screen` at partial opacity, so the starfield stays visible. Its canonical CSS-colour probe performs four one-time 1×1 readbacks at init (zero per frame); software-GL/headless environments log these as benign `GPU stall due to ReadPixels` driver notes.
+- **Motion lab** keeps the tutorial’s MSDF geometry, `angleCalc` trigonometry, `updateX/Y/Z`, scroll-speed `uSpeed`/`uAmplitude` distortion, `0.008` scale with inverted Y, and off-centre group composition with the sweep-in entrance. Adaptations: native page scrolling replaces the `normalize-wheel` custom-scroll hijack, accessible range controls replace the `lil-gui` debug panel, the source’s `cubic-bezier(0.6, 0.01, -0.05, 0.9)` string is expressed as the valid GSAP `power4.inOut`, pixel ratio is capped for mobile, and rendering pauses when settled, hidden, or paused.
+- Removed an unused `hero-dashboard.png` preload (896 KB) from the 14 pages that never display it. `index.html` keeps it.
 
-## Visual polish v7
-Premium finish: richer mesh background, gradient section underlines, solid gradient feature
-icon tiles and domain badges, deeper layered card shadows with cursor spotlight, gradient
-showcase frame, deep-gradient CTA panel, breadcrumb pills, zebra tables and sidebar active
-indicator. Implemented as the V7 section in `assets/css/styles.css`.
+## Design system — simple monochrome
 
+Black and white only, modelled on the motion lab: flat white (or obsidian) panels, 1px hairlines, black (or white) type, pill controls, no glows. **Light is the default theme**; dark is opt-in via the toggle and remembered as `linkora_theme`. The page background — ambient field, 36px grid and particle-network canvas — is unchanged by the redesign.
 
-## Update v8 — dark mode restored
-The sun/moon dark/light toggle is visible again in the navbar/sidebar. The selected theme
-is saved as `localStorage.linkora_theme`, applied before paint by each page's inline head
-script, and the V7 polished surfaces include dark-mode adjustments. Project cover images
-remain removed.
+- **Tokens:** `--ui-*` custom properties in `assets/css/ui-system.css`, loaded last on every page. `:root` holds the light palette (also the no-JavaScript fallback); `html[data-theme="dark"]` holds the dark one. `--ui-grid` is separate from `--ui-stroke`, so component borders can change without touching the background grid.
+- **Legacy colour neutralised at the source:** `node scripts/greyscale-css.mjs assets/css/styles.css` converts every colour literal in the legacy stylesheet to its luminance-equivalent grey (Rec. 709 weights, alpha preserved). It only edits declaration blocks — selectors and at-rules stay byte-identical — and is idempotent. Raster art, the logo and the intro splash render through `grayscale(1)`, and coloured emoji in the interface were replaced with SVG icons.
+- **Verified on pixels, not CSS:** `scripts/verify-theme.mjs` screenshots all 17 pages in both themes, plus the intro splash, and fails if any pixel carries colour. An earlier CSS-literal check missed legacy colour (dark-mode labels, input icons, splash bar, emoji); the pixel audit is what caught it.
+- **Motion kept, ornament removed:** entrances, scroll reveals, word reveals, parallax, the scroll ring, card tilt, magnetic controls, score-ring sweeps and SVG stroke-draws remain. Looping decoration (border beam, card glare, button sweep, progress shimmer, floating icons, pulsing dots, orbiting score rings) was removed.
+- **Reduced motion:** decorative hero layers keep their own opacity and greyscale instead of being forced to full strength.
 
+## Home scroll ring
 
-## Update v9 — cursor comet follower
-A decorative gradient aura, bright dot and soft sparkle trail now follow the mouse on
-fine-pointer devices. The aura expands over links, buttons, inputs and cards, compresses
-on click, keeps the native cursor visible, and is disabled on touch devices and when
-reduced motion is preferred.
+The motion-lab scroll effect also lives on the landing page (`#orbit`, directly after the hero). Both pages share one implementation, `assets/js/text-ring.js` (adapted from the Codrops 3D Text Circle, MIT):
 
+- Rotation is driven by native scroll, measured from the section's own top. The stage is sticky, so the ring turns while the section passes.
+- three.js, the MSDF utility and the font atlas load only when the section is within about one screen. Rendering runs only while the ring is visible and moving, and stops when settled, off-screen or the tab is hidden.
+- The ring follows the theme automatically (black on light, white on dark) and stays static under reduced motion. Without WebGL or JavaScript, a static SVG text circle is shown instead.
+- The type is sized to the stage instead of using a fixed scale. `glyphScaleFor()` solves for the largest glyph scale whose ring still fits the room left around the centre, so no word is clipped by the nav or the screen edge at any width. Narrow stages also swap to `RING_WORDS_COMPACT`: the full phrases there would force the type down until it was unreadable.
+- The MSDF atlas is `assets/fonts/msdf/Neuton-Regular.png`, read from the `.json` metrics next to it — both files must ship together, or the ring silently falls back to the static SVG.
+- The WebGL hero spotlight is a dark-theme effect: on the light default it is not started at all.
 
-## Update v10 — normal cursor restored
-The V9 cursor comet follower was removed on request. The site now uses the normal
-browser cursor only, with a small CSS cache-safety rule to hide any stale follower
-elements from a previously cached script.
+## Interface polish
 
+- **Scroll-timed copy:** landing section headings and body paragraphs are split into words only when native `view()` timelines are supported and reduced motion is off. Each word has a slightly later `animation-range`, so copy arrives progressively as it enters. The original text is untouched without JavaScript; reduced motion skips splitting entirely.
+- **Deeper parallax:** the hero now moves three independent planes — foreground copy, far backdrop, and near ridge — over a longer pinned runway, with pointer depth on fine pointers. The scroll-linked fill stays on the single top progress bar.
+- **Restrained palette:** navy/slate surfaces with one indigo-blue accent. Violet/cyan neon fields were replaced by very low-opacity blue light, and status colours remain distinct but muted.
+- **SVG icons:** one shared icon registry in `assets/js/app.js` supplies avatars, empty states, notifications, sidebar actions, toasts, project metadata, hero proof points and statistics. Initials and platform emoji are gone from those surfaces; avatars keep their photo when available and fall back to a user icon.
 
-## Update v11 — subtle premium glow
-A single soft blue/purple radial glow now follows the mouse smoothly on fine-pointer
-devices while keeping the normal arrow cursor visible. Inputs, selects and textareas
-also use a consistent blue/purple glowing border and outer shadow on focus across
-login, registration, search and application forms. The effect is disabled on touch
-devices and for reduced-motion users.
+## Verification
 
+With the app running locally:
 
-## Update v12 — cursor glow removed
-The soft glow behind the mouse cursor was removed on request, so the cursor is back
-to normal with nothing following it. The blue/purple input focus glow remains enabled
-for form fields.
+```sh
+node scripts/verify-motion.mjs
+node scripts/verify-preview.mjs
+```
 
+`verify-motion.mjs` also accepts `MOTION_TEST_URL`; it has been run against `python3 -m http.server` to verify the static deployment path. Tests cover desktop, tablet, mobile, keyboard tabs, reduced motion, light/dark lab themes, WebGL/MSDF, ScrollTrigger lifecycle, no JavaScript, failed GSAP, failed WebGL, missing assets, and horizontal overflow.
 
-## Update v13 — premium logo intro animation
-The opening splash now correctly renders the Linkora mark inside a glass orbit stage.
-The shared SVG logo was enriched with a halo, second pulse, frame links and orbit dots;
-the splash adds sparkles, staged link/node drawing, a shining LINKORA wordmark cascade,
-an earlier tagline reveal, a glowing progress bar and a smoother exit. Header logos also
-get a subtle hover lift/tilt.
-
-
-## Update v14 — cinematic logo intro
-The opening logo sequence was upgraded again with a larger 3D glass stage, orbiting
-ellipses, converging particles, an energy burst, lockup light sweep, flip-in LINKORA
-letters, a pill tagline, a wider progress bar and an iris-style exit. The splash hold
-was slightly extended to 2.85s so the full sequence can play.
-
-V15: Smoothed the logo intro for performance — transform/opacity-only animation (no animated blur/filters/blend/clip-path), fewer particles, single soft shadow, scaleX progress bar, 2.15s hold, .55s fade exit; the full-screen aurora background no longer hue-rotates and pauses behind the splash.
-
-V16: Emails must end with @pccoepune.org only — enforced on the register form (with a clear inline error) and on email logins; all placeholders and demo account emails use @pccoepune.org.
-
-V17: Renamed all visible "Roll number" labels/copy to "PRN number" (register, login, profile, Admin/Faculty tables, home and About). Internal field name and demo values unchanged.
-
-V18: Added the 18 First Year class/division choices from the supplied AS & H 2026–27 Semester I timetable to the Registration and Profile dropdowns and the Admin class list. Mapping retained from the PDF: Mechanical A–C; E&TC D–F; VLSI G; Civil H; Civil RL I; Computer J–M; Computer-R N; IT O–P; AI-ML Q–R. Existing Third Year choices remain available.
-
-V19: Removed the old “Existing classes” dropdown group and its TY-CSE/TY-IT/TY-ENTC options from Registration and Profile. The Admin class list now also contains only the 18 First Year class/division entries extracted from the supplied timetable.
-
-V20-live: Updated only the homepage hero slogan to ‘YOUR TEAM IS ONE LINK AWAY’. The pending OTP source remains separate until its email-service environment variables are configured.
-
-V21: Replaced the generated Linkora SVG mark with the user-supplied connected-network logo (cleaned to a transparent 720px asset) across navigation, login, footer, 404 and splash placements. Added a lightweight transform/opacity intro with rotating orbital rings, converging stage particles and node-like sparks; header hover remains subtle.
-
-
-## Update v24 — cinematic logo motion (navbar, login, dashboard & footer)
-The original raster emblem is untouched; the surrounding motion was rebuilt end to end.
-A shared `.lk` layer stack (ambient studio glow · controlled bloom · chromatic cyan/violet rim
-light masked to the mark · glossy brushed-metal glass tile on compact placements · masked
-specular sweep · splash-only comet light-trail, converging micro-particles, floor reflection and
-cast shadow) gives the logo a premium 3D presence. Timeline: 0–0.55s ambient rise, 0.5–1.6s
-light-trail reveal + converging particles, 0.6–2.15s eased settle with reflection, 2.5s specular
-sweep, then a calm ambient breathing idle. Interactive pointer tilt (desktop, fine pointer) on
-every logo placement. Compositor-friendly (transform/opacity only), no WebGL, no continuous
-spinning/bouncing, respects `prefers-reduced-motion`, particles hidden on phones. Applied
-everywhere via the shared `[data-logo]` markup in `assets/js/app.js` with styles in the V24
-section of `assets/css/styles.css`; the splash auto-dismisses at ~3.25s or on click.
-
-## Teacher Portal (v26) — separate faculty login & dashboard
-A dedicated, passwordless **Teacher Portal** was added inside the same site:
-
-- **`teacher-login.html`** — "Welcome Back, Faculty!" email-OTP sign-in (6-digit
-  code, 5-min expiry, 45-s resend cooldown, max 5 wrong attempts). Linked from a
-  new **Teacher Login** pill in the landing navigation and from the student
-  login page. No password field, no public registration.
-- **`teacher-dashboard.html`** — faculty dashboard with a sidebar of 10 modules:
-  Dashboard overview, My Classes (+ class detail), Student Directory (+ student
-  detail), Project Monitoring (+ project detail), Team Management (+ team detail),
-  Unassigned Students (+ suitable vacancies and an **Alert Class Coordinator**
-  action), Progress Tracking, Reports & Analytics (CSV + print-to-PDF),
-  Notifications and Profile & Settings. All statistics are computed from real
-  database records — no hardcoded numbers, empty states instead of fake data.
-- **Backend** — Vercel serverless functions under `api/` (zero npm dependencies):
-  `api/teacher/auth/*` (config, request-otp, verify-otp, session/logout) and
-  `api/teacher/*` data endpoints plus `api/admin/teachers.js` for the Admin
-  Portal's secure teacher management (authorize teachers, assign/change/remove
-  classes, deactivate, announcements, coordinator-alert responses).
-- **Database** — `supabase/migrations/20261205090000_teacher_portal.sql`
-  creates `classes, students, projects, tasks, milestones, files, applications,
-  teachers, teacher_class_assignments, auth_otp_meta, teacher_notifications,
-  coordinator_alerts, audit_logs` seeded from the existing Linkora records, with
-  **RLS enabled and no client policies** (service-role only).
-- **Permissions** — teachers only ever see their assigned classes (re-checked
-  server-side on every request); teachers cannot modify students, PRNs,
-  credentials, teams, global settings or reach the Admin dashboard. Students
-  cannot obtain teacher sessions. Deactivation revokes access immediately.
-- **Environment variables (exactly these four, Vercel):** `SUPABASE_URL`,
-  `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `ADMIN_EMAILS`.
-  Google Client IDs are **not** used — OTP mail is sent by Supabase Auth.
-
-**Setup guide (step-by-step, with the full test checklist):**
-[`docs/TEACHER-SETUP.md`](docs/TEACHER-SETUP.md)
+Upstream project documentation is preserved in `src/linkora/UPSTREAM-README.md`.

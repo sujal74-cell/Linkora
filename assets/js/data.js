@@ -34,7 +34,7 @@ const SEED = {
     {id:"u4",name:"Isha Patil",email:"isha.p@pccoepune.org",roll:"220731",cls:"",year:"Third Year",branch:"CSE",
      skills:[{n:"Java",p:82},{n:"Android",p:76},{n:"Firebase",p:68},{n:"DSA",p:85},{n:"Git",p:70}],
      interests:["App Development","Competitive Coding"],roles:["Mobile Developer","Backend Developer"],
-     availability:"10-14 hrs/week",exp:"CodeChef 3★, Android club member",bio:"Android + problem solving.",portfolio:[]},
+     availability:"10-14 hrs/week",exp:"CodeChef 3-star, Android club member",bio:"Android + problem solving.",portfolio:[]},
     {id:"u5",name:"Karan Joshi",email:"karan.j@pccoepune.org",roll:"220740",cls:"",year:"Third Year",branch:"CSE",
      skills:[{n:"Node.js",p:80},{n:"Docker",p:65},{n:"Cloud / AWS",p:62},{n:"MySQL",p:75},{n:"MongoDB",p:66}],
      interests:["Cloud Computing","Web Development","DevOps"],roles:["Backend Developer","DevOps","Full Stack Developer"],
@@ -148,7 +148,7 @@ const SEED = {
     {id:"mt2",project:"p1",title:"Design review with guide",when:"2026-11-09 · 11:00 AM",where:"Lab 3",by:"u3"}
   ],
   messages: [
-    {id:"c1",project:"p1",from:"u2",text:"Team, synopsis is approved by the guide 🎉",time:"09:12"},
+    {id:"c1",project:"p1",from:"u2",text:"Team, synopsis is approved by the guide.",time:"09:12"},
     {id:"c2",project:"p1",from:"u5",text:"Nice. I will start the Express boilerplate today.",time:"09:20"},
     {id:"c3",project:"p1",from:"u3",text:"Wireframes v3 is in Files — please review before standup.",time:"10:04"},
     {id:"c4",project:"p1",from:"u1",text:"Reviewed. I will start the React event card after this.",time:"10:31"}
@@ -160,20 +160,29 @@ const SEED = {
   settings:{inviteCode:"LINKORA-2026",allowPublicBrowse:false,autoMatch:true,deadlineAlerts:true,facultyReview:true}
 };
 
-/* ---------- persistence ---------- */
+/* ---------- persistence: local-first with preview database backup ---------- */
 function loadDB(){
   try{
     const raw = localStorage.getItem(DB_KEY);
     if(raw) return JSON.parse(raw);
   }catch(e){}
-  const copy = JSON.parse(JSON.stringify(SEED));
+  const copy = JSON.parse(JSON.stringify(window.LinkoraStorage?.initialState || SEED));
   try{ localStorage.setItem(DB_KEY, JSON.stringify(copy)); }catch(e){}
   return copy;
 }
-function saveDB(){ try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(e){} }
-function resetDB(){ try{ localStorage.removeItem(DB_KEY); }catch(e){} location.reload(); }
+function saveDB(){
+  try{ localStorage.setItem(DB_KEY, JSON.stringify(db)); }catch(e){}
+  window.LinkoraStorage?.save(db);
+}
+function resetDB(){
+  db = JSON.parse(JSON.stringify(SEED));
+  saveDB();
+  if(window.LinkoraStorage) window.LinkoraStorage.flush().finally(()=>location.reload());
+  else location.reload();
+}
 
 let db = loadDB();
+window.LinkoraStorage?.save(db);
 const U = id => db.users.find(u=>u.id===id) || {name:"Unknown",id:id,skills:[],initials:"?"};
 const P = id => db.projects.find(p=>p.id===id);
 const initials = n => (n||"?").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();

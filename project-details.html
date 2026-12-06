@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Project Details | Linkora — Class Project Team Platform</title>
 <meta name="description" content="Project goals, roles required, skills, timeline and team members.">
-<meta name="theme-color" content="#eef1f8">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23a78bfa'/%3E%3Cstop offset='.5' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#F6F6F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='120' y2='120'%3E%3Cstop stop-color='%23FFFFFF'/%3E%3Cstop offset='.5' stop-color='%23BDBDBD'/%3E%3Cstop offset='1' stop-color='%23737373'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='60' cy='60' r='44' fill='none' stroke='url(%23g)' stroke-width='6' stroke-dasharray='14 10'/%3E%3Ccircle cx='40' cy='52' r='12' fill='url(%23g)'/%3E%3Ccircle cx='80' cy='68' r='12' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="512x512" href="assets/img/brand/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/brand/apple-touch-icon.png">
 <meta property="og:title" content="Linkora — Class Project Team Formation Platform">
@@ -15,8 +15,10 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/img/og-preview.png">
-<script>(function(){try{var t=localStorage.getItem("linkora_theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark");else document.documentElement.removeAttribute("data-theme");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
+<script>(function(){try{var t=localStorage.getItem("linkora_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/motion-effects.css">
+<link rel="stylesheet" href="assets/css/ui-system.css">
 
 </head>
 <body>
@@ -24,7 +26,7 @@
   <div class="container">
     <a href="index.html" class="brand"><span data-logo></span><span class="brand-text">Linkora</span></a>
     <nav class="nav-links" data-nav></nav>
-    <a href="profile.html" class="avatar" title="My profile" data-user-initials>LK</a>
+    <a href="profile.html" class="avatar" title="My profile" data-user-initials aria-label="Account"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-5.4 7-5.4s7 1.9 7 5.4"/></svg></a>
     <button class="nav-toggle" onclick="toggleNav()" aria-label="Toggle menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -90,8 +92,10 @@
     </div>
   </div>
 </footer>
+<script src="assets/js/vendor/gsap.min.js"></script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/motion-effects.js"></script>
 <script>
 function pageInit(){}
 
@@ -113,10 +117,10 @@ function pageInit(){
     <h1 style="margin-bottom:.3rem">${cur.title}</h1>
     <p style="max-width:720px">${cur.tagline}</p>
     <div class="row" style="gap:.5rem;margin:.9rem 0">
-      <span class="chip">👥 Team size ${cur.size}</span>
-      <span class="chip">🗓 ${cur.timeline}</span>
-      <span class="chip">⏳ Apply by ${formatDateDMY(cur.deadline)}</span>
-      <span class="chip">🔗 ${cur.github}</span>
+      <span class="chip">${icon('users', 'sm')} Team size ${cur.size}</span>
+      <span class="chip">${icon('calendar', 'sm')} ${cur.timeline}</span>
+      <span class="chip">${icon('clock', 'sm')} Apply by ${formatDateDMY(cur.deadline)}</span>
+      <span class="chip">${icon('link', 'sm')} ${cur.github}</span>
     </div>
     <div class="row" style="gap:.6rem">
       ${isMember ? `<a class="btn btn-primary" href="workspace.html?p=${cur.id}">Open workspace</a>`
@@ -127,7 +131,7 @@ function pageInit(){
 
   document.getElementById('roles').innerHTML = cur.roles.map(r=>`
     <div class="item" style="align-items:flex-start">
-      ${r.filled?avImg(U(r.filled),'sm'):'<div class="avatar sm">＋</div>'}
+      ${r.filled?avImg(U(r.filled),'sm'):avImg(null,'sm')}
       <div class="grow"><div class="t">${r.role}</div>
         <div class="row" style="gap:.3rem;margin-top:.3rem">${chips(r.skills,'chip skill')}</div></div>
       ${r.filled ? `<span class="badge b-ok">Filled · ${U(r.filled).name}</span>` : `<span class="badge b-warn">Open</span>`}
@@ -162,15 +166,15 @@ function pageInit(){
       ${sc.missing.length?`<p class="small muted mt-1">Skills to build: ${sc.missing.join(', ')}.</p>`:`<p class="small muted mt-1">You already cover every required skill.</p>`}`;
   }
   if(dup){
-    document.getElementById('dup').innerHTML = `<div class="card pad-sm" style="border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.08)">
-      <div class="row"><span style="font-size:1.2rem">⚠️</span><div><b>Duplicate idea check</b><div class="small muted">This is ${dup.pct}% similar to <a href="project-details.html?id=${dup.p.id}" style="color:var(--brand-2)">${dup.p.title}</a>. Consider merging teams.</div></div></div></div>`;
+    document.getElementById('dup').innerHTML = `<div class="card pad-sm" style="border-color:var(--ui-stroke-strong);background:var(--ui-accent-soft)">
+      <div class="row"><span class="notif-icon">${icon('alert')}</span><div><b>Duplicate idea check</b><div class="small muted">This is ${dup.pct}% similar to <a href="project-details.html?id=${dup.p.id}" style="color:var(--brand-2)">${dup.p.title}</a>. Consider merging teams.</div></div></div></div>`;
   }
   animateBars();
 }
 function applyModal(){
   const open = cur.roles.filter(r=>!r.filled);
   openModal(`
-    <div class="row-b mb-1"><h3 style="margin:0">Apply to ${cur.title}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+    <div class="row-b mb-1"><h3 style="margin:0">Apply to ${cur.title}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()" aria-label="Close">${icon('x', 'sm')}</button></div>
     <div class="field"><label>Select role</label><select class="select" id="ap-role">${open.map(r=>`<option>${r.role}</option>`).join('')}</select></div>
     <div class="field"><label>Why are you a good fit?</label><textarea class="textarea" id="ap-msg" placeholder="Mention relevant skills and past work…"></textarea></div>
     <button class="btn btn-primary btn-block" onclick="submitApp()">Send application</button>`);
@@ -180,7 +184,7 @@ function submitApp(){
   const msg = document.getElementById('ap-msg').value.trim() || 'Interested in this role.';
   db.applications.push({id:'a'+Date.now(), project:cur.id, from:db.user, role:role, msg:msg, status:'pending', date:new Date().toISOString().slice(0,10)});
   db.notifications.unshift({id:'n'+Date.now(),type:'application',title:'Application sent',body:'You applied to '+cur.title+' as '+role+'.',time:'Just now',read:false,icon:'📄'});
-  saveDB(); closeModal(); toast('Application sent ✅');
+  saveDB(); closeModal(); toast('Application sent');
 }
 
 const _pi = pageInit;
