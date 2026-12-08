@@ -9,10 +9,11 @@
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
 /* Content is visible by default. The shared observer opts into hidden start
-   states only when it is actually running, so app/JS failure never hides copy. */
-.reveal{opacity:1;transform:none;filter:none}
-.motion-reveal-ready .reveal:not(.in){opacity:0;transform:translateY(30px) scale(.985);filter:blur(6px)}
-.motion-reveal-ready .reveal.in{opacity:1;transform:none;filter:blur(0)}
+   states only when it is actually running, so app/JS failure never hides copy.
+   Animates compositor-only properties (opacity + transform) for smooth scroll. */
+.reveal{opacity:1;transform:none;filter:none!important}
+.motion-reveal-ready .reveal:not(.in){opacity:0;transform:translate3d(0,24px,0);filter:none!important}
+.motion-reveal-ready .reveal.in{opacity:1;transform:translate3d(0,0,0);filter:none!important}
 
 /* Existing top progress bar: native scroll timelines when available, JS width
    updates remain the fallback in app.js. No second indicator is introduced. */
