@@ -21,15 +21,11 @@ const LOGO_SVG = `
 </span>`;
 
 /* ---------- navigation ---------- */
-const NAV = [
-  {href:"dashboard.html", label:"Dashboard"},
-  {href:"projects.html",  label:"Discover"},
-  {href:"matches.html",   label:"Matches"},
-  {href:"applications.html", label:"Requests"},
-  {href:"workspace.html", label:"Workspace"},
-  {href:"notifications.html", label:"Notifications"},
-  {href:"faculty.html",   label:"Faculty"},
-  {href:"admin.html",     label:"Admin"}
+const role = window.LinkoraAuth?.session()?.role;
+const NAV = role === 'teacher' ? [
+  {href:'faculty.html',label:'Faculty Dashboard'}, {href:'faculty.html#f-teams',label:'Teams'}, {href:'faculty.html#f-topics',label:'Projects'}, {href:'faculty.html#f-unassigned',label:'Unassigned Students'}, {href:'faculty.html#faculty-notifications',label:'Notifications'}
+] : role === 'admin' ? [{href:'admin.html',label:'Admin Dashboard'}] : [
+  {href:'dashboard.html',label:'Dashboard'}, {href:'projects.html',label:'Project Discovery'}, {href:'matches.html',label:'Matches'}, {href:'applications.html',label:'Requests'}, {href:'workspace.html',label:'Team Workspace'}, {href:'notifications.html',label:'Notifications'}, {href:'profile.html',label:'Profile'}
 ];
 /* ---------- shared SVG icons ----------
    One accessible, platform-independent icon set. Every icon is decorative;
@@ -89,7 +85,7 @@ const SB_ICONS = {
 };
 
 function renderNav(active){
-  const noSb = ["index.html","login.html","register.html","404.html","about.html"];
+  const noSb = ["index.html","login.html","teacher-login.html","register.html","404.html","about.html"];
   const loggedIn = typeof me === "function" && !!me();
   document.querySelectorAll("[data-nav]").forEach(el=>{
     el.innerHTML = NAV.map(n=>{
@@ -113,10 +109,10 @@ function renderNav(active){
     return `<a href="${n.href}" class="sb-link ${n.href===active?'active':''}" title="${n.label}">${ic}<span class="sb-label">${n.label}</span>${badge}</a>`;
   }).join("");
 
-  const userHtml = u ? `<a href="profile.html" class="sb-user">
+  const userHtml = u ? `<div class="sb-user">
     ${avImg(u)}
-    <div class="sb-user-meta"><div class="sb-user-name">${u.name}</div><div class="sb-user-cls">${u.cls||"Student"}</div></div>
-  </a>` : "";
+    <div class="sb-user-meta"><div class="sb-user-name">${u.name}</div><div class="sb-user-cls">${role === "teacher" ? "Faculty" : role === "admin" ? "Admin" : "Student"} · ${u.cls||""}</div></div>
+  </div>` : "";
 
   const mobBtn = document.createElement("button");
   mobBtn.className = "sb-mob-btn";
@@ -133,7 +129,7 @@ function renderNav(active){
   sb.className = "lk-sidebar";
   sb.innerHTML = `
     <div class="sb-head">
-      <a href="dashboard.html" class="sb-brand"><span data-logo></span><span class="sb-brand-text">Linkora</span></a>
+      <a href="${window.LinkoraAuth ? window.LinkoraAuth.home(role) : "index.html"}" class="sb-brand"><span data-logo></span><span class="sb-brand-text">Linkora</span></a>
       <button class="sb-toggle" id="sb-collapse-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
@@ -183,25 +179,10 @@ function toast(msg, kind="ok"){
 }
 
 /* ---------- auth ---------- */
-const PUBLIC_PAGES = ["index.html","login.html","register.html","about.html","motion-lab.html","404.html"];
-function requireAuth(){
-  const page = document.querySelector('meta[name="linkora-page"]')?.content || location.pathname.split("/").pop() || "index.html";
-  if(!PUBLIC_PAGES.includes(page) && !db.user){
-    const next = encodeURIComponent(page + location.search);
-    location.replace("login.html?next=" + next);
-  }
-}
-function loginAs(id){
-  db.user = id; db.users.find(u=>u.id===id).notifications = db.users.find(u=>u.id===id).notifications;
-  saveDB();
-  const requested = new URLSearchParams(location.search).get("next") || "dashboard.html";
-  const allowed = /^(dashboard|projects|project-details|create-project|matches|applications|workspace|notifications|faculty|admin|profile)\.html(?:\?[^#]*)?$/;
-  const n = allowed.test(requested) ? requested : "dashboard.html";
-  toast("Welcome back, "+U(id).name.split(" ")[0]);
-  setTimeout(()=>location.href = n, 700);
-}
-function logout(){ db.user=null; saveDB(); location.href="index.html"; }
-function me(){ return db.user ? U(db.user) : null; }
+const PUBLIC_PAGES = ["index.html","login.html","teacher-login.html","register.html","about.html","motion-lab.html","404.html"];
+function requireAuth() { return !!window.LinkoraAuth?.session(); }
+function logout(){ window.LinkoraAuth.logout(); }
+function me(){ const s=window.LinkoraAuth?.session(); if(!s) return null; return s.role==='student' ? U(s.userId) : {id:s.userId,name:s.name,cls:s.cls,skills:[],interests:[],roles:[]}; }
 
 /* ---------- media helpers ---------- */
 const THUMBS = {"Web Development":'proj-web.png',"Mobile App":'proj-health.png',"Machine Learning":'proj-study.png',
@@ -420,15 +401,17 @@ document.addEventListener("DOMContentLoaded", ()=>{
   document.querySelectorAll("[data-logo]").forEach(el=>el.innerHTML = LOGO_SVG);
   const page = document.querySelector('meta[name="linkora-page"]')?.content || location.pathname.split("/").pop() || "index.html";
   document.documentElement.classList.toggle("app-page", !PUBLIC_PAGES.includes(page));
-  if(!PUBLIC_PAGES.includes(page) && !db.user){ requireAuth(); return; }
+  if(!PUBLIC_PAGES.includes(page) && !window.LinkoraAuth?.session()){ return; }
   renderNav(page);
+  if (role === 'teacher' || role === 'admin') document.querySelectorAll('footer a[href="dashboard.html"], footer a[href="matches.html"], footer a[href="applications.html"], footer a[href="profile.html"], footer a[href="workspace.html"], footer a[href="projects.html"]').forEach(a=>a.closest('li')?.remove());
   animateBars(); revealOnScroll(); tiltCards(); counters(); bindTabs(); runSplash(); initLogoTilt();
 
   const u = me();
-  if(u){
+  if (u && role !== 'student') document.querySelectorAll('.nav a[href="profile.html"]').forEach(el=>el.remove());
+  if(u && !PUBLIC_PAGES.includes(page)){
     document.querySelectorAll(".nav .container").forEach(c=>{
       const b = document.createElement("button");
-      b.className = "btn btn-sm btn-ghost"; b.textContent = "Sign out";
+      b.className = "btn btn-sm btn-ghost"; b.textContent = u.name + " · " + (role === "teacher" ? "Faculty" : role === "admin" ? "Admin" : "Student") + " · Logout";
       b.onclick = logout; c.appendChild(b);
     });
   }
@@ -497,23 +480,45 @@ document.addEventListener("DOMContentLoaded", ()=>{
       document.body.appendChild(toTop);
 
       var nav = document.querySelector(".nav"), progressTick = false;
+      var docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var lastAriaPct = -1;
+      function measureDoc(){
+        docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      }
+      if(typeof ResizeObserver !== "undefined"){
+        try{ new ResizeObserver(measureDoc).observe(document.documentElement); }catch(e){}
+      }
       function updateScroll(){
         progressTick = false;
         var y = window.scrollY || document.documentElement.scrollTop || 0;
-        var h = document.documentElement.scrollHeight - window.innerHeight;
-        var pct = h > 0 ? Math.min(100, Math.max(0, (y / h) * 100)) : 0;
-        if(nativeProgress) prog.style.width = '100%';
-        else { prog.style.width = pct + '%'; prog.style.transform = 'scaleX(1)'; }
-        prog.setAttribute('aria-valuenow',String(Math.round(pct)));
-        if(nav) nav.classList.toggle("scrolled", y > 24);
+        var pct = docHeight > 0 ? Math.min(100, Math.max(0, (y / docHeight) * 100)) : 0;
+        if(nativeProgress){
+          if(prog.style.width !== '100%') prog.style.width = '100%';
+        } else {
+          prog.style.width = '100%';
+          prog.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
+        }
+        var roundedPct = Math.round(pct);
+        if(roundedPct !== lastAriaPct){
+          lastAriaPct = roundedPct;
+          prog.setAttribute('aria-valuenow', String(roundedPct));
+        }
+        if(nav){
+          var isScrolled = y > 24;
+          if(nav.classList.contains("scrolled") !== isScrolled) nav.classList.toggle("scrolled", isScrolled);
+        }
         if(nav && !document.body.classList.contains("nav-open")){
           var atTop = y < 90;
           var goingUp = y < (nav._lastY || 0) - 2;
-          if(atTop || goingUp) nav.classList.remove("nav-hidden");
-          else if(y > (nav._lastY || 0) + 6) nav.classList.add("nav-hidden");
+          if(atTop || goingUp){
+            if(nav.classList.contains("nav-hidden")) nav.classList.remove("nav-hidden");
+          } else if(y > (nav._lastY || 0) + 6){
+            if(!nav.classList.contains("nav-hidden")) nav.classList.add("nav-hidden");
+          }
           nav._lastY = y;
         }
-        toTop.classList.toggle("show", y > 520);
+        var showTop = y > 520;
+        if(toTop.classList.contains("show") !== showTop) toTop.classList.toggle("show", showTop);
       }
       function onScroll(){
         if(progressTick) return;
@@ -521,7 +526,7 @@ document.addEventListener("DOMContentLoaded", ()=>{
         requestAnimationFrame(updateScroll);
       }
       window.addEventListener("scroll", onScroll, {passive:true});
-      window.addEventListener('resize',onScroll,{passive:true});
+      window.addEventListener('resize', function(){ measureDoc(); onScroll(); }, {passive:true});
       updateScroll();
 
       /* cursor glow */
@@ -567,16 +572,16 @@ document.addEventListener("DOMContentLoaded", ()=>{
           [240, 240, 240]  /* soft white */
         ];
         function resize(){
-          dpr = Math.min(window.devicePixelRatio || 1, W < 640 ? 1.5 : 2);
           W = window.innerWidth;
           H = window.innerHeight;
+          dpr = Math.min(window.devicePixelRatio || 1, W < 640 ? 1.25 : 1.5);
           canvas.width = Math.round(W * dpr);
           canvas.height = Math.round(H * dpr);
           canvas.style.width = W + "px";
           canvas.style.height = H + "px";
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          maxDist = W < 640 ? 110 : 150;
-          var target = W < 640 ? 44 : Math.min(160, Math.max(80, Math.round(W * H / 11500)));
+          maxDist = W < 640 ? 105 : 140;
+          var target = W < 640 ? 38 : Math.min(105, Math.max(64, Math.round(W * H / 16500)));
           nodes = [];
           for(var i = 0; i < target; i++){
             var z = 0.2 + Math.random() * 0.8; /* 0.2 = near, 1.0 = far */

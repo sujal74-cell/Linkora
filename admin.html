@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Administration | Linkora — Class Project Team Platform</title>
@@ -39,6 +40,8 @@
   </div>
 </div>
 <main class="container" style="padding-bottom:4rem">
+  <div class="card mb-2"><h2>Create faculty account</h2><p class="small muted">Browser-only demo: accounts are available only in this browser, not a real faculty provisioning system.</p>
+  <form id="faculty-create"><div class="form-row"><div class="field"><label>Name</label><input class="input" name="name" required></div><div class="field"><label>Email</label><input class="input" name="email" type="email" required></div></div><div class="form-row"><div class="field"><label>Department</label><input class="input" name="department" required></div><div class="field"><label>Assigned class / division</label><input class="input" name="cls" placeholder="IT/O2" required></div></div><div class="field"><label>Temporary password</label><input class="input" name="password" type="password" minlength="6" required></div><button class="btn btn-primary">Create faculty account</button><p role="status" id="faculty-create-status"></p></form></div>
   <div class="grid g4 mb-2">
     <div class="stat"><div class="n grad">5</div><div class="k">Classes</div></div>
     <div class="stat"><div class="n grad">186</div><div class="k">Accounts</div></div>
@@ -122,11 +125,12 @@
 function pageInit(){}
 
 function pageInit(){
+  document.getElementById('faculty-create').onsubmit=async e=>{e.preventDefault();const f=e.target, status=document.getElementById('faculty-create-status');try{await LinkoraAuth.createAccount({userId:'teacher-'+Date.now(),name:f.elements.name.value.trim(),email:f.email.value.trim().toLowerCase(),role:'teacher',department:f.department.value.trim(),cls:f.cls.value.trim()},f.password.value);status.textContent='Faculty account created in this browser.';f.reset();}catch(err){status.textContent=err.message;}};
   document.getElementById('a-users').innerHTML = `<div class="twrap" tabindex="0" role="region" aria-label="Students table, scroll horizontally"><table class="table">
-    <tr><th>Student</th><th>PRN</th><th>Class</th><th>Email</th><th>Skills</th><th>Status</th><th>Action</th></tr>
+    <tr><th>Student</th><th>PRN</th><th>Class</th><th>Skills</th><th>Status</th><th>Action</th></tr>
     ${db.users.map(u=>`<tr>
       <td><div class="row" style="gap:.5rem">${avImg(u,'sm')}${u.name}</div></td>
-      <td>${u.roll}</td><td>${u.cls}</td><td class="small muted">${u.email}</td>
+      <td>${u.roll}</td><td>${u.cls}</td>
       <td>${(u.skills[0]?u.skills[0].n:'—')}${u.skills.length>1?' +'+(u.skills.length-1):''}</td>
       <td><span class="badge b-ok">Verified</span></td>
       <td><button class="btn btn-sm btn-ghost" onclick="toast('Account panel opened for ${u.name.split("'")[0] || u.name.split(' ')[0]}')">Manage</button></td></tr>`).join('')}</table></div>`;
