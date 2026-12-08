@@ -40,10 +40,19 @@
   function logout() { localStorage.removeItem(KEY); localStorage.removeItem('lk_teacher_session'); try { const data=JSON.parse(localStorage.getItem('linkora_db_v2')); if(data){data.user=null;localStorage.setItem('linkora_db_v2',JSON.stringify(data));} } catch (_) {} location.href='index.html'; }
   window.LinkoraAuth = {session,home,signIn,logout,createAccount};
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-password-toggle]').forEach(button => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      if (!input) return;
+      button.addEventListener('click', () => {
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.textContent = visible ? 'Hide password' : 'Show password';
+        button.setAttribute('aria-pressed', String(visible));
+      });
+    });
     const form=document.querySelector('[data-login-role]');
     if(form) {
       const pwd=form.querySelector('[name=password]');
-      form.querySelector('[data-toggle-password]').addEventListener('click', e=>{pwd.type=pwd.type==='password'?'text':'password';e.currentTarget.textContent=pwd.type==='password'?'Show password':'Hide password';});
       form.addEventListener('submit', async e=>{e.preventDefault(); const button=form.querySelector('[type=submit]'), message=form.querySelector('[role=alert]'); button.disabled=true; button.textContent='Signing in…'; message.textContent=''; try { await signIn(form.elements.email.value,pwd.value,form.dataset.loginRole); } catch(err){message.textContent=err.message;button.disabled=false;button.textContent='Log in';} });
     }
     if(page==='index.html' && current) {
