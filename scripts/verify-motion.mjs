@@ -55,8 +55,7 @@ try {
   expect(stars.spotOpacity).toBeLessThanOrEqual(0.55);
   expect(stars.spotBlend).toBe('screen');
   expect(stars.contentAbove).toBe(true);
-  expect(await page.evaluate(() => ScrollTrigger.getAll().length)).toBe(1);
-  expect(await page.locator('.motion-showcase, img[src*="hero-dashboard"]').count()).toBe(0);
+  expect(await page.evaluate(() => ScrollTrigger.getAll().length)).toBe(3);
   // Canonical CSS Scroll Reveal API, with exactly one owner per element.
   expect(await page.locator('.reveal-slide-up').count()).toBe(12);
   expect(await page.locator('.reveal-scale').count()).toBe(4);
@@ -134,6 +133,8 @@ try {
   await expect(calm.locator('.motion-headline__line').first()).toHaveCSS('opacity', '1');
   await expect(calm.locator('[data-typewriter]')).toContainText('Ideas become teams.');
   expect(await calm.locator('[data-typewriter] .typewriter__text').count()).toBe(0);
+  await calm.locator('.motion-showcase').scrollIntoViewIfNeeded();
+  await expect(calm.locator('.motion-showcase__clip')).toHaveCSS('clip-path', 'none');
   await expect(calm.locator('.sec-head').first()).toHaveCSS('opacity', '1');
   await expect(calm.locator('.fcard').first()).toHaveCSS('opacity', '1');
   expect(await calm.locator('.fcard').first().evaluate(el => getComputedStyle(el).animationName)).toBe('none');

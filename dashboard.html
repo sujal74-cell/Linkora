@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Student Dashboard | Linkora — Class Project Team Platform</title>
@@ -42,9 +41,9 @@
 <main class="container" style="padding-bottom:4rem">
   <div class="row-b mb-2">
     <div><h2 style="margin:0" id="greet">Hello</h2><p class="small" style="margin:0">Here is what is happening in <b data-user-cls></b> today.</p></div>
-    <div class="row"><a href="create-project.html" class="btn btn-primary">Create Project</a><a href="profile.html" class="btn">Complete Profile</a><a href="workspace.html" class="btn">Open Workspace</a></div>
+    <div class="row"><a href="create-project.html" class="btn btn-primary">+ Post an idea</a><a href="matches.html" class="btn">Find teammates</a></div>
   </div>
-  <div class="grid g4 mb-2" id="student-stats">
+  <div class="grid g4 mb-2">
     <div class="card pad-sm"><div class="row-b"><div><div class="small muted">Recommended</div><div style="font-size:1.7rem;font-weight:850" class="grad">6</div></div><div class="ficon" style="margin:0"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6z"/></svg></div></div></div>
     <div class="card pad-sm"><div class="row-b"><div><div class="small muted">Invitations</div><div style="font-size:1.7rem;font-weight:850" class="grad">2</div></div><div class="ficon" style="margin:0"><svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 10-12 0c0 6-2 7-2 7h16s-2-1-2-7M10.3 20a2 2 0 003.4 0"/></svg></div></div></div>
     <div class="card pad-sm"><div class="row-b"><div><div class="small muted">Applications</div><div style="font-size:1.7rem;font-weight:850" class="grad">2</div></div><div class="ficon" style="margin:0"><svg viewBox="0 0 24 24" fill="none"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5zM14 3v5h5M9 13h6M9 17h4"/></svg></div></div></div>
@@ -52,7 +51,7 @@
   </div>
   <div class="mb-2">
     <div class="row-b mb-1"><h2 style="margin:0;font-size:1.35rem">Recommended for you</h2><a href="projects.html" class="small" style="color:var(--brand-2)">See all →</a></div>
-    <p class="small muted">Compatibility: Skills 50% · Interests 20% · Availability 20% · Experience 10%</p><div class="grid g3" id="recs"></div>
+    <div class="grid g3" id="recs"></div>
   </div>
   <div class="split-b" style="align-items:stretch">
     <div class="list">
@@ -127,9 +126,6 @@ function pageInit(){
   const u = me(); if(!u) return;
   document.getElementById('greet').innerHTML = icon('sparkles') + ' Hello, ' + u.name.split(' ')[0];
 
-  const statNumbers=document.querySelectorAll('#student-stats .card .grad');
-  if(statNumbers.length===3){statNumbers[0].textContent=db.projects.length;statNumbers[1].textContent=db.invitations.filter(i=>i.to===db.user && i.status==='pending').length;statNumbers[2].textContent=db.applications.filter(a=>a.from===db.user).length;}
-  const status=document.querySelectorAll('#student-stats .card')[3]; if(status) status.querySelector('div[style*="font-size:1.05rem"]').textContent=db.projects.some(p=>p.members.includes(db.user))?'In a team':'Unassigned';
   // recommended projects
   const scored = db.projects.map(p=>({p, s:compatScore(u,p)})).sort((a,b)=>b.s.total-a.s.total);
   document.getElementById('recs').innerHTML = scored.slice(0,3).map(x=>`

@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="auth.js"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Teacher Login | Linkora — Faculty Portal</title>
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -24,21 +23,145 @@
         <span class="badge b-brand">Faculty Portal</span>
       </div>
     </div>
-    <h1 style="font-size:1.65rem">Faculty Login</h1>
-    <p class="small muted mb-2">Sign in to monitor your assigned class.</p>
-    <form data-login-role="teacher">
-      <div class="field"><label for="faculty-email">Faculty email</label><input class="input" id="faculty-email" name="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="faculty-password">Password</label><input class="input" id="faculty-password" name="password" type="password" autocomplete="current-password" required></div>
-      <button type="button" class="btn btn-sm mb-2" data-password-toggle="faculty-password" aria-controls="faculty-password" aria-pressed="false">Show password</button>
-      <p role="alert" style="color:#d94c4c"></p><button type="submit" class="btn btn-primary btn-block">Log in</button>
+    <h1 style="font-size:1.65rem;margin-bottom:.25rem">Welcome Back, Faculty!</h1>
+    <p class="small muted mb-2">Sign in to monitor your students and guide their project journey.</p>
+
+    <form id="t-email-form" onsubmit="requestTeacherOtp(event)" novalidate>
+      <div class="field">
+        <label>Registered College Email <span class="req">*</span></label>
+        <input class="input" id="t-email" type="email" required placeholder="faculty@pccoepune.org">
+        <div class="hint">Passwordless Email OTP · Authorized faculty only</div>
+      </div>
+      <button class="btn btn-primary btn-block" id="t-send-btn" type="submit">Send 6-Digit OTP</button>
     </form>
-    <p class="small mt-2"><a href="login.html">← Student login</a></p><p class="small muted">Browser-only demo; not secure for real accounts. Administrators may sign in here.</p>
+
+    <div id="t-otp-step" style="display:none">
+      <p class="small mb-2">We sent a verification code to <strong id="t-email-label" style="color:var(--brand-2)"></strong>. Enter it below to access the Faculty Portal.</p>
+      <div class="field">
+        <label>Verification OTP <span class="req">*</span></label>
+        <input class="input" id="t-otp-input" maxlength="10" inputmode="numeric" placeholder="Enter OTP code" style="letter-spacing:.25em;font-weight:700;text-align:center">
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="t-verify-btn" onclick="verifyTeacherOtp()">Verify &amp; Sign in</button>
+      <div class="row-b mt-1">
+        <button type="button" class="btn btn-sm" id="t-resend-btn" onclick="resendTeacherOtp()">Resend OTP</button>
+        <button type="button" class="btn btn-sm" onclick="backToEmail()">← Change email</button>
+      </div>
+    </div>
+
+    <p class="small muted mt-2" style="text-align:center">Student? <a href="login.html" style="color:var(--brand-2)">Go to Student Login →</a></p>
   </div>
 </div>
 </main>
 
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
+<script>
+const SB_URL = "https://kvvejemdawsehgydyzkt.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0MDAwMDIsImV4cCI6MjExMTk3NjAwMn0.9H6IQn0hAK-eBDundUrInuCc1Wc_Rj1FmK79cPU1nt8";
+let _teacherRecord = null, _resendTimer = null, _attempts = 0;
 
+if(localStorage.getItem("lk_teacher_session")){
+  try{
+    const s = JSON.parse(localStorage.getItem("lk_teacher_session"));
+    if(s && s.email && s.exp > Date.now()) location.replace("teacher-dashboard.html");
+  }catch(_){}
+}
+
+function startCooldown(){
+  const btn = document.getElementById("t-resend-btn");
+  clearInterval(_resendTimer);
+  let sec = 60; btn.disabled = true; btn.textContent = `Resend OTP (${sec}s)`;
+  _resendTimer = setInterval(()=>{
+    sec--;
+    if(sec <= 0){ clearInterval(_resendTimer); btn.disabled = false; btn.textContent = "Resend OTP"; }
+    else btn.textContent = `Resend OTP (${sec}s)`;
+  }, 1000);
+}
+
+async function requestTeacherOtp(e){
+  if(e) e.preventDefault();
+  const email = (document.getElementById("t-email").value || "").trim().toLowerCase();
+  if(!email){ toast("Please enter your college email.", "warn"); return; }
+  const btn = document.getElementById("t-send-btn");
+  btn.disabled = true; btn.textContent = "Checking authorization…";
+  try{
+    const res = await fetch(`${SB_URL}/rest/v1/teachers?email=eq.${encodeURIComponent(email)}&active=eq.true&select=*`, {
+      headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY }
+    });
+    const rows = res.ok ? await res.json() : [];
+    if(!Array.isArray(rows) || !rows.length){
+      toast("Unregistered or inactive teacher account. Contact Admin.", "warn");
+      btn.disabled = false; btn.textContent = "Send 6-Digit OTP";
+      return;
+    }
+    _teacherRecord = rows[0];
+    btn.textContent = "Sending OTP…";
+    const otpRes = await fetch(`${SB_URL}/auth/v1/otp`, {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, create_user: true })
+    });
+    if(!otpRes.ok){
+      const err = await otpRes.json().catch(()=>({}));
+      toast(err.msg || err.message || "Could not send OTP. Check SMTP/rate limit.", "warn");
+      btn.disabled = false; btn.textContent = "Send 6-Digit OTP";
+      return;
+    }
+    _attempts = 0;
+    document.getElementById("t-email-form").style.display = "none";
+    document.getElementById("t-otp-step").style.display = "block";
+    document.getElementById("t-email-label").textContent = email;
+    startCooldown();
+    toast("A verification code has been sent to your email address.");
+  }catch(_){
+    toast("Network error. Please try again.", "warn");
+  }
+  btn.disabled = false; btn.textContent = "Send 6-Digit OTP";
+}
+
+function resendTeacherOtp(){ requestTeacherOtp(); }
+function backToEmail(){
+  clearInterval(_resendTimer);
+  document.getElementById("t-otp-step").style.display = "none";
+  document.getElementById("t-email-form").style.display = "block";
+}
+
+async function verifyTeacherOtp(){
+  if(_attempts >= 5){ toast("Maximum incorrect attempts reached. Request a new OTP.", "warn"); return; }
+  const code = (document.getElementById("t-otp-input").value || "").trim();
+  if(!code){ toast("Please enter the OTP code.", "warn"); return; }
+  const btn = document.getElementById("t-verify-btn");
+  btn.disabled = true; btn.textContent = "Verifying…";
+  try{
+    const res = await fetch(`${SB_URL}/auth/v1/verify`, {
+      method: "POST",
+      headers: { "apikey": SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: _teacherRecord.email, token: code, type: "email" })
+    });
+    if(!res.ok){
+      _attempts++;
+      toast("Invalid or expired OTP (" + _attempts + "/5 attempts).", "warn");
+      btn.disabled = false; btn.textContent = "Verify & Sign in";
+      return;
+    }
+    const authData = await res.json();
+    localStorage.setItem("lk_teacher_session", JSON.stringify({
+      id: _teacherRecord.id,
+      name: _teacherRecord.name,
+      email: _teacherRecord.email,
+      department: _teacherRecord.department,
+      designation: _teacherRecord.designation,
+      assigned_classes: _teacherRecord.assigned_classes || [],
+      access_token: authData.access_token || "",
+      exp: Date.now() + 8 * 3600 * 1000
+    }));
+    toast("Verified! Welcome, " + _teacherRecord.name);
+    setTimeout(()=>location.href = "teacher-dashboard.html", 700);
+  }catch(_){
+    toast("Verification failed. Please try again.", "warn");
+    btn.disabled = false; btn.textContent = "Verify & Sign in";
+  }
+}
+</script>
 </body>
 </html>

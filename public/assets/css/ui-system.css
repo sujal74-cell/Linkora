@@ -139,9 +139,9 @@ html[data-theme]{
 }
 
 /* 2. Base and ambient field ------------------------------------- */
-html{background:var(--ui-bg) !important;color:var(--ui-text) !important;overflow-x:clip}
-body{background:transparent !important;color:var(--ui-text) !important;overflow-x:visible;overflow-y:visible}
-body::before{background:var(--ui-ambient) !important;display:block !important;animation:none !important;transform:translateZ(0);backface-visibility:hidden}
+html{background:var(--ui-bg) !important;color:var(--ui-text) !important}
+body{background:transparent !important;color:var(--ui-text) !important}
+body::before{background:var(--ui-ambient) !important;display:block !important}
 body::after{
   display:block !important;
   opacity:.42 !important;
@@ -151,10 +151,7 @@ body::after{
   background-size:36px 36px !important;
   mask-image:none !important;
   -webkit-mask-image:none !important;
-  transform:translateZ(0);
-  backface-visibility:hidden;
 }
-#stars{transform:translateZ(0);backface-visibility:hidden}
 ::selection{background:var(--ui-accent-soft);color:var(--ui-text)}
 
 /* 3. Typography -------------------------------------------------- */

@@ -53,29 +53,16 @@ if (section) {
       });
   };
 
-  /* Chapter counter: updates only while the section is near the viewport. */
+  /* Chapter counter: updates only while the section is on screen. */
   const chapter = section.querySelector('.orbit__progress span:first-child');
   let ticking = false;
-  let lastLabel = '';
-  let lastProg = -1;
   const updateChapter = () => {
     ticking = false;
     const rect = section.getBoundingClientRect();
-    if (rect.bottom < -120 || rect.top > window.innerHeight + 120) return;
     const total = Math.max(1, rect.height - window.innerHeight);
     const progress = Math.min(1, Math.max(0, -rect.top / total));
-    const rounded = Math.round(progress * 1000) / 1000;
-    if (rounded !== lastProg) {
-      lastProg = rounded;
-      section.style.setProperty('--orbit-progress', rounded.toFixed(3));
-    }
-    if (chapter) {
-      const nextLabel = progress < 0.02 ? 'Chapter 01' : progress > 0.98 ? 'Continue below' : 'Turning';
-      if (nextLabel !== lastLabel) {
-        lastLabel = nextLabel;
-        chapter.textContent = nextLabel;
-      }
-    }
+    section.style.setProperty('--orbit-progress', progress.toFixed(3));
+    if (chapter) chapter.textContent = progress < 0.02 ? 'Chapter 01' : progress > 0.98 ? 'Continue below' : 'Turning';
   };
   window.addEventListener('scroll', () => {
     if (ticking) return;

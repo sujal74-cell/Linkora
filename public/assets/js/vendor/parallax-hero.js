@@ -164,8 +164,7 @@ gsap.registerPlugin(ScrollTrigger);
                         start: 'top top',
                         end: function endPosition() { return '+=' + runway; },
                         pin: true,
-                        scrub: isMobile ? 0.2 : 0.28,
-                        fastScrollEnd: true,
+                        scrub: isMobile ? 0.35 : 0.5,
                         invalidateOnRefresh: true
                     }
                 });

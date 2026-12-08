@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Home | Linkora — Class Project Team Platform</title>
@@ -16,6 +15,7 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/img/og-preview.png">
+<link rel="preload" as="image" href="assets/img/hero-dashboard.png">
 <script>(function(){try{var t=localStorage.getItem("linkora_theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light");}catch(e){}var p=(location.pathname.split("/").pop()||"index.html");var pub=["index.html","login.html","register.html","about.html","404.html"];if(pub.indexOf(p)===-1)document.documentElement.classList.add("app-page");})();</script>
 <script>(function(){try{var c=document.createElement("canvas"),g=c.getContext("webgl2")||c.getContext("webgl");if(g){document.documentElement.classList.add("gl");var x=g.getExtension("WEBGL_lose_context");if(x)x.loseContext();}}catch(e){}})();</script>
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -105,6 +105,22 @@
       <p>Every idea, skill and classmate moves through one shared space. Keep scrolling to turn the Linkora message.</p>
       <div class="orbit__progress" aria-hidden="true"><span>Chapter 01</span><span class="orbit__progress-track"><i></i></span><span>Keep scrolling</span></div>
     </div>
+  </div>
+</section>
+
+
+<section style="padding-top:.5rem">
+  <div class="container">
+    <figure class="showcase motion-showcase">
+      <div class="motion-showcase__clip" data-clip-reveal data-reveal-direction="right" data-reveal-duration="1.2" data-reveal-once="true">
+        <img src="assets/img/hero-dashboard.png" alt="Linkora student dashboard with match scores and project cards">
+      </div>
+      <figcaption class="showcase-cap" data-reveal-caption>
+        <span class="motion-caption-mask"><span class="chip" data-reveal-copy style="background:rgba(14,14,14,.85)">Live workspace</span></span>
+        <span class="motion-caption-mask"><span class="chip" data-reveal-copy style="background:rgba(14,14,14,.85)">6 open projects</span></span>
+        <span class="motion-caption-mask"><span class="chip" data-reveal-copy style="background:rgba(14,14,14,.85)">18 open roles</span></span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
