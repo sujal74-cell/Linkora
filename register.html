@@ -164,7 +164,7 @@ function submitRegister(e){
   if(!ok) return;
   const id = 'u' + (db.users.length + 1);
   db.users.push({id:id, name:f.name.value.trim(), email:f.email.value.trim(), roll:f.roll.value.trim(),
-    cls:f.cls.value, year:f.year.value, branch:f.branch.value, skills:[], interests:[], roles:[],
+    password:pwd, cls:f.cls.value, year:f.year.value, branch:f.branch.value, skills:[], interests:[], roles:[],
     availability:'', exp:'', bio:'', portfolio:[]});
   db.user = id; saveDB();
   toast('Account created. Welcome to Linkora!');
