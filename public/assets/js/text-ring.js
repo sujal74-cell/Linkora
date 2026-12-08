@@ -208,9 +208,9 @@ export function mountTextRing(stage, options = {}) {
     if (disposed || paused || document.hidden || !loaded || !visible) return;
     const reduced = reducedQuery.matches;
     const previous = motion.current;
-    motion.current = reduced ? 0 : lerp(motion.current, motion.target, 0.1);
+    motion.current = reduced ? 0 : lerp(motion.current, motion.target, 0.16);
     const speedTarget = reduced ? 0 : (motion.target - motion.current) * 0.001;
-    motion.speed = lerp(motion.speed, speedTarget, 0.1);
+    motion.speed = lerp(motion.speed, speedTarget, 0.16);
     meshes.forEach((mesh, index) => {
       mesh.material.uniforms.uSpeed.value = motion.speed;
       mesh.material.uniforms.uAmplitude.value = amplitude;
