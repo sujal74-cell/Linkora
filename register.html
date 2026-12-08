@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Register | Linkora — Class Project Team Platform</title>
@@ -47,18 +48,7 @@
       <h2 style="font-size:1.5rem;margin-bottom:.2rem">Create account</h2>
       <p class="small mb-2">Already registered? <a href="login.html" style="color:var(--brand-2);font-weight:700">Log in</a></p>
       <form onsubmit="submitRegister(event)" novalidate>
-        <div class="field">
-          <label>College email (@pccoepune.org) <span class="req">*</span></label>
-          <input type="hidden" name="email" required>
-          <div id="google-signin-wrap">
-            <button type="button" class="btn btn-block" id="google-signin-btn" onclick="signInWithGoogle()" style="display:flex;align-items:center;justify-content:center;gap:.5rem;background:#151F32;border:1px solid #26364D;color:#F8FAFC">
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg>
-              <span>Sign in with Google (@pccoepune.org)</span>
-            </button>
-          </div>
-          <div id="google-verified-badge" style="display:none;margin-top:.45rem;padding:.45rem .65rem;border-radius:8px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:#34D399;font-size:.84rem;font-weight:600"></div>
-          <div class="err"></div>
-        </div>
+        <div class="field"><label>College email <span class="req">*</span></label><input class="input" type="email" name="email" required></div>
         <div class="field"><label>PRN number <span class="req">*</span></label><input class="input" name="roll" required placeholder="126****"><div class="err"></div></div>
         <div class="field"><label>Full name <span class="req">*</span></label><input class="input" name="name" required><div class="err"></div></div>
         <div class="form-row">
@@ -71,7 +61,7 @@
               <option>CIVIL-H</option><option>CIVIL-RL-I</option>
               <option>COMP-J</option><option>COMP-K</option><option>COMP-L</option><option>COMP-M</option>
               <option>COMP-R-N</option>
-              <option>IT-O</option><option>IT-P</option>
+              <option>IT/O2</option><option>IT-O</option><option>IT-P</option>
               <option>AI-ML-Q</option><option>AI-ML-R</option>
             </select><div class="err"></div></div>
           <div class="field"><label>Year <span class="req">*</span></label>
@@ -145,125 +135,15 @@
 <script src="assets/js/motion-effects.js"></script>
 <script>
 function pageInit(){}
-
-function submitRegister(e){
-  e.preventDefault();
-  const f = e.target; let ok = true;
-  f.querySelectorAll('[required]').forEach(el=>{
-    const err = el.parentElement.querySelector('.err');
-    if(!el.value.trim()){ ok=false; el.style.borderColor='var(--ui-stroke-strong)'; if(err){err.textContent = el.name==='email' ? 'Your @pccoepune.org email is required.' : 'This field is required.'; err.classList.add('show');} }
-    else if(el.name==='email' && !/^[^\s@]+@pccoepune\.org$/i.test(el.value.trim())){ ok=false; el.style.borderColor='var(--ui-stroke-strong)'; if(err){err.textContent='Email must end with @pccoepune.org (e.g. you@pccoepune.org).';err.classList.add('show');} }
-    else { el.style.borderColor=''; if(err) err.classList.remove('show'); }
-  });
-  const code = f.code.value.trim().toUpperCase();
-  if(code && code !== db.settings.inviteCode){ ok=false; toast('Invalid class invitation code. Try LINKORA-2026','warn'); }
-  const pwd = f.password.value, cp = f.confirm.value;
-  if(pwd.length < 6){ ok=false; toast('Password must be at least 6 characters','warn'); }
-  else if(pwd !== cp){ ok=false; toast('Passwords do not match','warn'); }
-  if(!f.terms.checked){ ok=false; toast('Please accept the terms and privacy policy','warn'); }
-  if(!ok) return;
-  const id = 'u' + (db.users.length + 1);
-  db.users.push({id:id, name:f.name.value.trim(), email:f.email.value.trim(), roll:f.roll.value.trim(),
-    cls:f.cls.value, year:f.year.value, branch:f.branch.value, skills:[], interests:[], roles:[],
-    availability:'', exp:'', bio:'', portfolio:[]});
-  db.user = id; saveDB();
-  toast('Account created. Welcome to Linkora!');
-  setTimeout(()=>location.href='profile.html', 900);
+async function submitRegister(e){
+ e.preventDefault(); const f=e.target;
+ if(!f.reportValidity()) return;
+ if(f.code.value.trim().toUpperCase() !== 'LINKORA-2026') return toast('Invalid class invitation code.','warn');
+ if(f.password.value.length<6 || f.password.value!==f.confirm.value) return toast('Passwords must match and contain at least 6 characters.','warn');
+ if(!f.terms.checked) return toast('Please accept the terms.','warn');
+ const account={userId:'student-'+Date.now(),name:f.elements.name.value.trim(),email:f.email.value.trim().toLowerCase(),role:'student',cls:f.cls.value,roll:f.roll.value.trim(),year:f.year.value,branch:f.branch.value};
+ try { await LinkoraAuth.createAccount(account,f.password.value); toast('Account created. Please log in.'); setTimeout(()=>location.href='login.html',800); } catch(err){toast(err.message,'warn');}
 }
-function submitLogin(e){
-  e.preventDefault();
-  const f = e.target, v = f.id.value.trim().toLowerCase();
-  if(v.includes('@') && !/^[^\s@]+@pccoepune\.org$/.test(v)){ toast('Email must end with @pccoepune.org','warn'); return; }
-  const u = db.users.find(x => x.email.toLowerCase()===v || x.roll===v || x.name.toLowerCase()===v);
-  if(!u){ toast('No student found with those details','warn'); return; }
-  if(f.password.value.length < 6){ toast('Password must be at least 6 characters','warn'); return; }
-  loginAs(u.id);
-}
-(function(){
-  const CLS_TO_BRANCH = {
-    'MECH-A':'MECH','MECH-B':'MECH','MECH-C':'MECH',
-    'ENTC-D':'ENTC','ENTC-E':'ENTC','ENTC-F':'ENTC',
-    'VLSI-G':'VLSI',
-    'CIVIL-H':'CIVIL','CIVIL-RL-I':'CIVIL(RL)',
-    'COMP-J':'CS','COMP-K':'CS','COMP-L':'CS','COMP-M':'CS',
-    'COMP-R-N':'CS(RL)',
-    'IT-O':'IT','IT-P':'IT',
-    'AI-ML-Q':'CS(AL-ML)','AI-ML-R':'CS(AL-ML)'
-  };
-  const clsSel = document.querySelector('select[name="cls"]');
-  const brSel = document.querySelector('select[name="branch"]');
-  const yrSel = document.querySelector('select[name="year"]');
-  const nameInp = document.querySelector('input[name="name"]');
-  const rollInp = document.querySelector('input[name="roll"]');
-  if(clsSel && brSel){
-    clsSel.addEventListener('change', ()=>{
-      const b = CLS_TO_BRANCH[clsSel.value];
-      if(b) brSel.value = b;
-    });
-  }
-  if(rollInp && window.PRN_DIRECTORY){
-    let lastMatched = '';
-    const tryFillPRN = ()=>{
-      const prn = rollInp.value.trim().toUpperCase();
-      const rec = window.PRN_DIRECTORY[prn];
-      if(rec && prn !== lastMatched){
-        lastMatched = prn;
-        if(nameInp){ nameInp.value = rec.n; nameInp.readOnly = true; }
-        if(clsSel){ clsSel.value = rec.c; clsSel.disabled = true; }
-        if(brSel){ brSel.value = rec.b; brSel.disabled = true; }
-        if(yrSel){ yrSel.value = 'First Year'; yrSel.disabled = true; }
-        if(typeof toast === 'function') toast('Auto-filled details for ' + rec.n + ' (' + rec.c + ')');
-      } else if(!rec && lastMatched){
-        lastMatched = '';
-        if(nameInp){ nameInp.value = ''; nameInp.readOnly = false; }
-        if(clsSel){ clsSel.value = ''; clsSel.disabled = false; }
-        if(brSel){ brSel.selectedIndex = 0; brSel.disabled = false; }
-        if(yrSel){ yrSel.value = ''; yrSel.disabled = false; }
-      }
-    };
-    rollInp.addEventListener('input', tryFillPRN);
-    rollInp.addEventListener('change', tryFillPRN);
-  }
-})();
-function demoLogin(){ loginAs('u1'); }
-
-const SB_URL = 'https://kvvejemdawsehgydyzkt.supabase.co';
-const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2dmVqZW1kYXdzZWhneWR5emt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5ODU5MzksImV4cCI6MjA5MTU2MTkzOX0.YHj6P_0n8h8K8vV8xQ5vX1Z8zY8vX1Z8zY8vX1Z8zY8';
-const _sbClient = window.supabase ? window.supabase.createClient(SB_URL, SB_ANON) : null;
-
-function signInWithGoogle(){
-  const btn = document.getElementById('google-signin-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Redirecting to Google...'; }
-  const redirectTo = window.location.origin + '/register.html';
-  window.location.href = SB_URL + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectTo) + '&hd=pccoepune.org&prompt=select_account';
-}
-
-async function handleGoogleCallback(){
-  if (!window.location.hash.includes('access_token=')) return;
-  const params = new URLSearchParams(window.location.hash.substring(1));
-  const accessToken = params.get('access_token');
-  if (!accessToken) return;
-  try {
-    const payloadB64 = accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const user = JSON.parse(atob(payloadB64));
-    const email = (user && user.email) ? user.email.toLowerCase() : '';
-    if (!email.endsWith('@pccoepune.org')) {
-      if (typeof toast === 'function') toast('Only @pccoepune.org college Google accounts are allowed.', 'error');
-      window.history.replaceState({}, document.title, window.location.pathname);
-      return;
-    }
-    const emailInp = document.querySelector('input[name="email"]');
-    if (emailInp) emailInp.value = email;
-    const badge = document.getElementById('google-verified-badge');
-    const wrap = document.getElementById('google-signin-wrap');
-    if (badge) { badge.textContent = 'Verified: ' + email; badge.style.display = 'block'; }
-    if (wrap) wrap.style.display = 'none';
-    window.history.replaceState({}, document.title, window.location.pathname);
-  } catch (e) {
-    if (typeof toast === 'function') toast('Could not verify Google account. Please try again.', 'error');
-  }
-}
-handleGoogleCallback();
 </script>
 </body>
 </html>

@@ -21,15 +21,11 @@ const LOGO_SVG = `
 </span>`;
 
 /* ---------- navigation ---------- */
-const NAV = [
-  {href:"dashboard.html", label:"Dashboard"},
-  {href:"projects.html",  label:"Discover"},
-  {href:"matches.html",   label:"Matches"},
-  {href:"applications.html", label:"Requests"},
-  {href:"workspace.html", label:"Workspace"},
-  {href:"notifications.html", label:"Notifications"},
-  {href:"faculty.html",   label:"Faculty"},
-  {href:"admin.html",     label:"Admin"}
+const role = window.LinkoraAuth?.session()?.role;
+const NAV = role === 'teacher' ? [
+  {href:'faculty.html',label:'Faculty Dashboard'}, {href:'faculty.html#f-teams',label:'Teams'}, {href:'faculty.html#f-topics',label:'Projects'}, {href:'faculty.html#f-unassigned',label:'Unassigned Students'}, {href:'faculty.html#faculty-notifications',label:'Notifications'}
+] : role === 'admin' ? [{href:'admin.html',label:'Admin Dashboard'}] : [
+  {href:'dashboard.html',label:'Dashboard'}, {href:'projects.html',label:'Project Discovery'}, {href:'matches.html',label:'Matches'}, {href:'applications.html',label:'Requests'}, {href:'workspace.html',label:'Team Workspace'}, {href:'notifications.html',label:'Notifications'}, {href:'profile.html',label:'Profile'}
 ];
 /* ---------- shared SVG icons ----------
    One accessible, platform-independent icon set. Every icon is decorative;
@@ -89,7 +85,7 @@ const SB_ICONS = {
 };
 
 function renderNav(active){
-  const noSb = ["index.html","login.html","register.html","404.html","about.html"];
+  const noSb = ["index.html","login.html","teacher-login.html","register.html","404.html","about.html"];
   const loggedIn = typeof me === "function" && !!me();
   document.querySelectorAll("[data-nav]").forEach(el=>{
     el.innerHTML = NAV.map(n=>{
@@ -113,10 +109,10 @@ function renderNav(active){
     return `<a href="${n.href}" class="sb-link ${n.href===active?'active':''}" title="${n.label}">${ic}<span class="sb-label">${n.label}</span>${badge}</a>`;
   }).join("");
 
-  const userHtml = u ? `<a href="profile.html" class="sb-user">
+  const userHtml = u ? `<div class="sb-user">
     ${avImg(u)}
-    <div class="sb-user-meta"><div class="sb-user-name">${u.name}</div><div class="sb-user-cls">${u.cls||"Student"}</div></div>
-  </a>` : "";
+    <div class="sb-user-meta"><div class="sb-user-name">${u.name}</div><div class="sb-user-cls">${role === "teacher" ? "Faculty" : role === "admin" ? "Admin" : "Student"} · ${u.cls||""}</div></div>
+  </div>` : "";
 
   const mobBtn = document.createElement("button");
   mobBtn.className = "sb-mob-btn";
@@ -133,7 +129,7 @@ function renderNav(active){
   sb.className = "lk-sidebar";
   sb.innerHTML = `
     <div class="sb-head">
-      <a href="dashboard.html" class="sb-brand"><span data-logo></span><span class="sb-brand-text">Linkora</span></a>
+      <a href="${window.LinkoraAuth ? window.LinkoraAuth.home(role) : "index.html"}" class="sb-brand"><span data-logo></span><span class="sb-brand-text">Linkora</span></a>
       <button class="sb-toggle" id="sb-collapse-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
@@ -183,25 +179,10 @@ function toast(msg, kind="ok"){
 }
 
 /* ---------- auth ---------- */
-const PUBLIC_PAGES = ["index.html","login.html","register.html","about.html","motion-lab.html","404.html"];
-function requireAuth(){
-  const page = document.querySelector('meta[name="linkora-page"]')?.content || location.pathname.split("/").pop() || "index.html";
-  if(!PUBLIC_PAGES.includes(page) && !db.user){
-    const next = encodeURIComponent(page + location.search);
-    location.replace("login.html?next=" + next);
-  }
-}
-function loginAs(id){
-  db.user = id; db.users.find(u=>u.id===id).notifications = db.users.find(u=>u.id===id).notifications;
-  saveDB();
-  const requested = new URLSearchParams(location.search).get("next") || "dashboard.html";
-  const allowed = /^(dashboard|projects|project-details|create-project|matches|applications|workspace|notifications|faculty|admin|profile)\.html(?:\?[^#]*)?$/;
-  const n = allowed.test(requested) ? requested : "dashboard.html";
-  toast("Welcome back, "+U(id).name.split(" ")[0]);
-  setTimeout(()=>location.href = n, 700);
-}
-function logout(){ db.user=null; saveDB(); location.href="index.html"; }
-function me(){ return db.user ? U(db.user) : null; }
+const PUBLIC_PAGES = ["index.html","login.html","teacher-login.html","register.html","about.html","motion-lab.html","404.html"];
+function requireAuth() { return !!window.LinkoraAuth?.session(); }
+function logout(){ window.LinkoraAuth.logout(); }
+function me(){ const s=window.LinkoraAuth?.session(); if(!s) return null; return s.role==='student' ? U(s.userId) : {id:s.userId,name:s.name,cls:s.cls,skills:[],interests:[],roles:[]}; }
 
 /* ---------- media helpers ---------- */
 const THUMBS = {"Web Development":'proj-web.png',"Mobile App":'proj-health.png',"Machine Learning":'proj-study.png',
@@ -420,15 +401,17 @@ document.addEventListener("DOMContentLoaded", ()=>{
   document.querySelectorAll("[data-logo]").forEach(el=>el.innerHTML = LOGO_SVG);
   const page = document.querySelector('meta[name="linkora-page"]')?.content || location.pathname.split("/").pop() || "index.html";
   document.documentElement.classList.toggle("app-page", !PUBLIC_PAGES.includes(page));
-  if(!PUBLIC_PAGES.includes(page) && !db.user){ requireAuth(); return; }
+  if(!PUBLIC_PAGES.includes(page) && !window.LinkoraAuth?.session()){ return; }
   renderNav(page);
+  if (role === 'teacher' || role === 'admin') document.querySelectorAll('footer a[href="dashboard.html"], footer a[href="matches.html"], footer a[href="applications.html"], footer a[href="profile.html"], footer a[href="workspace.html"], footer a[href="projects.html"]').forEach(a=>a.closest('li')?.remove());
   animateBars(); revealOnScroll(); tiltCards(); counters(); bindTabs(); runSplash(); initLogoTilt();
 
   const u = me();
-  if(u){
+  if (u && role !== 'student') document.querySelectorAll('.nav a[href="profile.html"]').forEach(el=>el.remove());
+  if(u && !PUBLIC_PAGES.includes(page)){
     document.querySelectorAll(".nav .container").forEach(c=>{
       const b = document.createElement("button");
-      b.className = "btn btn-sm btn-ghost"; b.textContent = "Sign out";
+      b.className = "btn btn-sm btn-ghost"; b.textContent = u.name + " · " + (role === "teacher" ? "Faculty" : role === "admin" ? "Admin" : "Student") + " · Logout";
       b.onclick = logout; c.appendChild(b);
     });
   }
