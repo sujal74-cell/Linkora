@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="auth.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Login | Linkora — Class Project Team Platform</title>
@@ -35,19 +36,15 @@
   <div class="split" style="gap:3rem;align-items:center">
     <div class="card" style="padding:1.8rem">
       <span data-logo style="display:block;width:72px;height:72px;margin-bottom:1rem"></span>
-      <h1 style="font-size:1.9rem">Welcome back</h1>
-      <p class="small mb-2">Log in with your college email or PRN number.</p>
-      <form onsubmit="submitLogin(event)" novalidate>
-        <div class="field"><label>College email or PRN number</label><input class="input" name="id" required placeholder="you@pccoepune.org or 220701"><div class="err"></div></div>
-        <div class="field"><label>Password</label><input class="input" name="password" type="password" required placeholder="••••••••"><div class="err"></div></div>
-        <div class="row-b mb-2"><label class="checkline" style="font-size:.84rem"><input type="checkbox" checked><span>Keep me signed in</span></label><button type="button" class="small" style="color:var(--brand-2);background:none;border:0;cursor:pointer" onclick="toast('This preview uses sample accounts. Use PRN 220701 with any 6+ character password, or choose Explore demo workspace.','info')">Forgot password?</button></div>
-        <button class="btn btn-primary btn-block">Log in</button>
-        <p class="small center mt-2">New here? <a href="register.html" style="color:var(--brand-2);font-weight:700">Create an account</a></p>
-      </form>
-      <div style="margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line)">
-        <button type="button" class="btn btn-ghost btn-block" onclick="loginAs('u1')">Explore demo workspace <span aria-hidden="true">→</span></button>
-        <p class="small muted center" style="margin:.65rem 0 0;font-size:.75rem">Preview mode · Sample accounts, not live college authentication.<br>Use PRN <strong>220701</strong> with any 6+ character password.</p>
-      </div>
+      <h1 style="font-size:1.9rem">Student Login</h1>
+      <p class="small mb-2">Log in with your college email.</p>
+      <form data-login-role="student">
+        <div class="field"><label for="login-email">College email</label><input class="input" id="login-email" name="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="login-password">Password</label><input class="input" id="login-password" name="password" type="password" autocomplete="current-password" required></div>
+        <button type="button" class="btn btn-sm mb-2" data-toggle-password>Show password</button>
+        <p role="alert" style="color:#d94c4c"></p><button type="submit" class="btn btn-primary btn-block">Log in</button>
+        <p class="small center mt-2"><a href="register.html">Create account</a> · <a href="teacher-login.html">Teacher login →</a></p>
+      </form><p class="small muted">Browser-only demo; not secure for real accounts.</p>
     </div>
     <div>
       <span class="eyebrow">Class workspace</span>
@@ -112,43 +109,6 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/motion-effects.js"></script>
-<script>
-function pageInit(){}
 
-function submitRegister(e){
-  e.preventDefault();
-  const f = e.target; let ok = true;
-  f.querySelectorAll('[required]').forEach(el=>{
-    const err = el.parentElement.querySelector('.err');
-    if(!el.value.trim()){ ok=false; el.style.borderColor='var(--ui-stroke-strong)'; if(err){err.textContent = el.name==='email' ? 'Your @pccoepune.org email is required.' : 'This field is required.'; err.classList.add('show');} }
-    else if(el.name==='email' && !/^[^\s@]+@pccoepune\.org$/i.test(el.value.trim())){ ok=false; el.style.borderColor='var(--ui-stroke-strong)'; if(err){err.textContent='Email must end with @pccoepune.org (e.g. you@pccoepune.org).';err.classList.add('show');} }
-    else { el.style.borderColor=''; if(err) err.classList.remove('show'); }
-  });
-  const code = f.code.value.trim().toUpperCase();
-  if(code && code !== db.settings.inviteCode){ ok=false; toast('Invalid class invitation code. Try LINKORA-2026','warn'); }
-  const pwd = f.password.value, cp = f.confirm.value;
-  if(pwd.length < 6){ ok=false; toast('Password must be at least 6 characters','warn'); }
-  else if(pwd !== cp){ ok=false; toast('Passwords do not match','warn'); }
-  if(!f.terms.checked){ ok=false; toast('Please accept the terms and privacy policy','warn'); }
-  if(!ok) return;
-  const id = 'u' + (db.users.length + 1);
-  db.users.push({id:id, name:f.name.value.trim(), email:f.email.value.trim(), roll:f.roll.value.trim(),
-    cls:f.cls.value, year:f.year.value, branch:f.branch.value, skills:[], interests:[], roles:[],
-    availability:'', exp:'', bio:'', portfolio:[]});
-  db.user = id; saveDB();
-  toast('Account created. Welcome to Linkora!');
-  setTimeout(()=>location.href='profile.html', 900);
-}
-function submitLogin(e){
-  e.preventDefault();
-  const f = e.target, v = f.id.value.trim().toLowerCase();
-  if(v.includes('@') && !/^[^\s@]+@pccoepune\.org$/.test(v)){ toast('Email must end with @pccoepune.org','warn'); return; }
-  const u = db.users.find(x => x.email.toLowerCase()===v || x.roll===v || x.name.toLowerCase()===v);
-  if(!u){ toast('No student found with those details','warn'); return; }
-  if(f.password.value.length < 6){ toast('Password must be at least 6 characters','warn'); return; }
-  loginAs(u.id);
-}
-
-</script>
 </body>
 </html>
