@@ -162,6 +162,12 @@ function submitRegister(e){
   else if(pwd !== cp){ ok=false; toast('Passwords do not match','warn'); }
   if(!f.terms.checked){ ok=false; toast('Please accept the terms and privacy policy','warn'); }
   if(!ok) return;
+  const emailVal = f.email.value.trim().toLowerCase();
+  const rollVal = f.roll.value.trim();
+  if(db.users.some(x => x.email.toLowerCase() === emailVal || x.roll === rollVal)){
+    toast('An account with this email or PRN already exists. Please log in.', 'warn');
+    return;
+  }
   const id = 'u' + (db.users.length + 1);
   db.users.push({id:id, name:f.name.value.trim(), email:f.email.value.trim(), roll:f.roll.value.trim(),
     password:pwd, cls:f.cls.value, year:f.year.value, branch:f.branch.value, skills:[], interests:[], roles:[],
