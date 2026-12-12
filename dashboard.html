@@ -174,8 +174,8 @@ function pageInit(){
       <a class="btn btn-sm mt-1" href="workspace.html?p=${p.id}">Open workspace</a></div>`;
   }).join('') || emptyBox('You are not part of a team yet. Apply or create a project.','🧩');
 
-  // inclusive suggestions: open teams for students with no project
-  const unassigned = db.users.filter(x=>!db.projects.some(p=>p.members.includes(x.id)));
+  // inclusive suggestions: only show real registered/logged-in students needing a team
+  const unassigned = db.users.filter(x=>!/^u([1-9]|10)$/.test(x.id) && !db.projects.some(p=>p.members.includes(x.id)));
   document.getElementById('unassigned').innerHTML = unassigned.length ? unassigned.map(x=>`
     <div class="item">${avImg(x,'sm')}
       <div class="grow"><div class="t">${x.name}</div><div class="s">${x.roll} · ${(x.skills[0]?x.skills[0].n:'No skills listed')}</div></div>
