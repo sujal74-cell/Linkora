@@ -135,6 +135,19 @@ function submitRegister(e){
   toast('Account created. Welcome to Linkora!');
   setTimeout(()=>location.href='profile.html', 900);
 }
+function resetPasswordFlow(){
+  const idInput = document.querySelector('input[name="id"]');
+  const prefill = idInput ? idInput.value.trim() : '';
+  const v = (prompt('Enter your college email or PRN number:', prefill) || '').trim().toLowerCase();
+  if(!v) return;
+  const u = db.users.find(x => x.email.toLowerCase()===v || x.roll===v);
+  if(!u){ toast('No account found with that email or PRN','warn'); return; }
+  const np = prompt('Enter a new password (min 6 characters):');
+  if(!np || np.length < 6){ toast('Password must be at least 6 characters','warn'); return; }
+  u.password = np;
+  saveDB();
+  toast('Password updated! You can now log in.');
+}
 function submitLogin(e){
   e.preventDefault();
   const f = e.target, v = f.id.value.trim().toLowerCase();
